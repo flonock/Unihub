@@ -1,0 +1,2833 @@
+[
+  {
+    "name": "Additive Fertigungsverfahren (alt: Rapid Prototyping)",
+    "containers": [
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Additive Manufacturing for Themofluid Aerospace Applications",
+    "containers": [
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Advanced Topics in Convex Optimization",
+    "containers": [
+      "Z"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Aeroakustik der Luft- und Raumfahrt",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Aerobotics-Seminar (inaktiv)",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Aerobotics-Seminar",
+    "containers": [
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Aerodynamik und Flugzeugentwurf I",
+    "containers": [
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Aerodynamik und Flugzeugentwurf II",
+    "containers": [
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Aeroelastizit\u00e4t I",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Aeroelastizit\u00e4t I & II",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "\u00c4hnlichkeitsmechanik im Ingenieurwesen und in der K\u00fcnstlichen Intelligenz",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "AI-Enabled Avionic Systems",
+    "containers": [
+      "E",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Aircraft Design Seminar",
+    "containers": [
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Airworthiness and Certification",
+    "containers": [
+      "E",
+      "F",
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Airworthiness requirements and load assumption",
+    "containers": [
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Akustik von Windenergieanlagen (inaktiv)",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Analyse tropfendynamischer Prozesse",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Analysis and Control of Nonlinear Flight Systems",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Analytische L\u00f6sungsmethoden f\u00fcr W\u00e4rme- und Stoff\u00fcbertragungsprobleme",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Analytische Methoden",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Analytische und  numerische Methoden der Luft- und Raumfahrttechnik",
+    "containers": [
+      "A",
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Angewandte Luftfahrtsysteme",
+    "containers": [
+      "E",
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Angewandte Luftfahrtsysteme I",
+    "containers": [
+      "E",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Angewandte Luftfahrtsysteme II",
+    "containers": [
+      "E",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Angewandte/ausgew\u00e4hlte Turbulenzmodelle (inaktiv)",
+    "containers": [
+      "B",
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Anwendungssatelliten",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Applied Machine Learning for Engineers",
+    "containers": [
+      "A",
+      "B",
+      "E",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Applied Turbulence Modeling for CFD",
+    "containers": [
+      "A",
+      "B",
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Art and Science of Systems Architecting",
+    "containers": [
+      "C"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Aspects of sustainability in aviation propulsion systems",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Astronautics and Space Exploration (inaktiv seit WS25/26)",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Astronautik und Raumstationen (inaktiv)",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Ausgew\u00e4hlte Praktika in der Raumfahrt",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Autoflight und Air Traffic Management",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Bahnmechanik f\u00fcr Raumfahrzeuge",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Basic Turbomachinery Blade Aerodynamics",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Bauteilpr\u00fcfung mit thermischen und elastischen Wellen (inaktiv)",
+    "containers": [
+      "D"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Bayesian Estimation for Flight Robotics (inaktiv seit WS22/23)",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Bayesian Estimation for Flight Robotics",
+    "containers": [
+      "C",
+      "E",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Betriebsverhalten von Gasturbinen",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Betriebswirtschaftliche Aspekte der Luftfahrtindustrie",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Betriebswirtschaftliche Aspekte der Luftfahrtindustrie (inaktiv)",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Biomedizinische Simulationen mit LS-DYNA",
+    "containers": [
+      "B",
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Composites United e.V. Trainee Programm",
+    "containers": [
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "CFD-Anwendungsseminar",
+    "containers": [
+      "B",
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "CFD-Anwendungsseminar (erweitert)",
+    "containers": [
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "CFD-Programmierprojekt",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "CFD-Programmierseminar",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Chemische Raumfahrtantriebe I",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Chemische Raumfahrtantriebe: ausgew\u00e4hle Kapitel",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Composites modelling",
+    "containers": [
+      "D"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Composites und Leichtbau f\u00fcr Architekturanwendungen",
+    "containers": [
+      "Z"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Computational and Data-Driven Fluid Mechanics",
+    "containers": [
+      "B",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Computational Fluid Dynamics with OpenFOAM: An Introduction",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Computer Vision for 3D Mapping",
+    "containers": [
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Cyber-Security for Complex Systems",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Data-driven Methods in Fluid Mechanics",
+    "containers": [
+      "A",
+      "B",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Data Processing for Engineers and Scientists",
+    "containers": [
+      "B",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Data driven modeling & machine learning und maschinelles Lernen",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Deformationsanalyse",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Differenzen-Verfahren hoher Genauigkeit",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Digitale Bildverarbeitung",
+    "containers": [
+      "C"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Digitale Kompetenz in Forschung und Lehre",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Digitale Regelung und Filterung",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Digitale Str\u00f6mungsvisualisierung (inaktiv)",
+    "containers": [
+      "B",
+      "C"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Digitaler Produktentwurf",
+    "containers": [
+      "C",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Dimensionsanalyse",
+    "containers": [
+      "A",
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Discontinuous-Galerkin-Verfahren",
+    "containers": [
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Domain-specific Modeling and Analysis",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Effizient programmieren",
+    "containers": [
+      "B",
+      "C"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Einf\u00fchrung in die BWL f\u00fcr MINT-Studieng\u00e4nge",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Einf\u00fchrung in die Charakterisierung und Anwendung por\u00f6ser Medien in der Luft- und Raumfahrt (inatkiv seit SoSe26)",
+    "containers": [
+      "A",
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Einf\u00fchrung in die Elektronik f\u00fcr Luft- und Raumfahrtingenieure",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Einf\u00fchrung in die Finite-Elemente-Methode (inaktiv seit SoSe26)",
+    "containers": [
+      "A",
+      "B",
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Einf\u00fchrung in die Hubschraubertechnik",
+    "containers": [
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Einf\u00fchrung in die Quantenmechanik und Spektroskopie",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Einf\u00fchrung in die satellitengest\u00fctzte Erdbeobachtung",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Einf\u00fchrung in die Strukturoptimierung",
+    "containers": [
+      "A",
+      "B",
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Ein-und Mehrphasenstr\u00f6mungen und deren Anwendungen in der Industrie",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Elastische/inelastische Lichtstreuung (inatkiv seit SoSe26)",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Elastisch-plastische Tragwerke und Kontinua",
+    "containers": [
+      "A",
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Elektrische Raumfahrtantriebe",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Elektrische und unkonventionelle Raumfahrtantriebe",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Elektronik und Mikrocontroller f\u00fcr Luft- und Raumfahrtanwendungen (inaktiv)",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Energiesysteme f\u00fcr die Raumfahrt",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Engine Condition Monitoring",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Entwicklungsprozess von Luftfahrtsystemen",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Erweiterte Methoden der Formoptimierung mit isogeometrischer Analyse",
+    "containers": [
+      "A",
+      "B",
+      "F",
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Fatigue of composite materials",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Experimental Lightweight Manufacturing Seminar",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Experimentelle Methoden der Infrarot-Astronomie I",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Experimentelle Methoden der Infrarot-Astronomie II",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Experimentelle Methoden in der Strukturmechanik (inaktiv)",
+    "containers": [
+      "B",
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Experimentelle Simulation des Wiedereintritts",
+    "containers": [
+      "B",
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Experimentelle Spannungs- und Dehnungsanalyse",
+    "containers": [
+      "B",
+      "D",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Faserverbundseminar (inaktiv)",
+    "containers": [
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "FEM mit FEniCS",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Fernerkundung (inaktiv)",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Fernerkundung und Bildanalyse",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Festigkeitsauslegung von Flugtriebwerken",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Finite Elemente II (Diskretisierung II) (inaktiv)",
+    "containers": [
+      "A",
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Finite Elemente III (inaktiv)",
+    "containers": [
+      "A",
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Finite Elemente in der Statik und Dynamik (inaktiv)",
+    "containers": [
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Fl\u00e4chentragwerke",
+    "containers": [
+      "A",
+      "B",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Flugeigenschaften und Flugleistungen im operationellen Umfeld",
+    "containers": [
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Flugmechanik und Flugregelung von Hubschraubern",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Flugmechanik und Regelung von Multikoptern",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Flugmesstechnik",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Flugregelung",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Flugregelungsentwurf (inaktiv seit SoSe24)",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Flugregelungssysteme",
+    "containers": [
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Flugzeugentwurf II",
+    "containers": [
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Flugzeugentwurfsseminar (inaktiv seit WS23/24)",
+    "containers": [
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Fluidenergiemaschinen",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Foundations and Frontiers of Data-integrated Simulations",
+    "containers": [
+      "A",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Fourieroptik und Spektroskopie",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Fundamentals and Applications of Plasma Technology",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Fundamentals in Experimental Biomechanics",
+    "containers": [
+      "B",
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Fundamentals of Human Spaceflight",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Fundamentals of Motion Biomechanics in Aerospace",
+    "containers": [
+      "Z"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Geo-Mobilit\u00e4t",
+    "containers": [
+      "C",
+      "Z"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Geod\u00e4tische Erdbeobachtung",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Geologie der Flugtriebwerke",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Geometrische \u00dcberwachung: Messung und Analyse",
+    "containers": [
+      "Z"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Geschwindigkeitsgrenzschichten (inaktiv)",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Grenzschichtdynamik und -kontrolle (inaktiv)",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Grenzschichtstr\u00f6mungen",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Grenzschichtstr\u00f6mungsdynamik und -kontrolle",
+    "containers": [
+      "A"
+    ],
+    "cp": 9,
+    "conflicts": []
+  },
+  {
+    "name": "Grundlagen der Turbulenzmodellierung (inaktiv)",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Grundlagen der Verbrennungsprobleme der Luft- und Raumfahrt (inatkiv seit SoSe26)",
+    "containers": [
+      "A",
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Grundlagen der Zerst\u00f6rungsfreien Pr\u00fcfung",
+    "containers": [
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Hochtemperatur-Messtechnik",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Hubschrauber-Aeromechanik",
+    "containers": [
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Hubschraubertechnik",
+    "containers": [
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Human Factors Engineering in Flight Deck Design",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Hyperschallstr\u00f6mung und \u2013flug",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Industrielle Aerodynamik",
+    "containers": [
+      "A",
+      "F",
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Industrielle Messtechnik",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Inertialnavigation",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Instation\u00e4re Gasdynamik und Sto\u00dfrohrprobleme",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Integrierte Modulare Avionik",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Integrierte Modulare Avionik und Entwicklungsprozess",
+    "containers": [
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Kinetische Gastheorie",
+    "containers": [
+      "A",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Kleinsatellitenentwurf",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Kleinsatellitenentwurf - Grundlagen",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Komplexe Avioniksysteme",
+    "containers": [
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Komplexe Avioniksysteme I",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Komplexe Avioniksysteme II",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Kompressible Str\u00f6mungen I + II",
+    "containers": [
+      "A",
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Konstruieren mit Keramik (inaktiv)",
+    "containers": [
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Konstruktion von Discontinuous-Galerkin-Verfahren",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Konstruktion von Flugtriebwerken",
+    "containers": [
+      "F",
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Konstruktive Aspekte von Flugzeugsystemen",
+    "containers": [
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Konzeption von Algorithmen, Datenstrukturen und Entwurfssprachen (inaktiv)",
+    "containers": [
+      "C"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Konzeption von Algorithmen, Datenstrukturen und Entwurfssprachen",
+    "containers": [
+      "C"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Koordinaten- und Zeitsysteme in der Luft- und Raumfahrt",
+    "containers": [
+      "C",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Laminar-turbulente Transition (inaktiv)",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Laser und Optoelektronik in der LRT",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Lastannahmen",
+    "containers": [
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Leichtbau I",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Leichtbau I,II",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 9,
+    "conflicts": []
+  },
+  {
+    "name": "Leichtbau I (inaktiv)",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Leichtbau I,II (inaktiv)",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Leichtbauseminar (inaktiv)",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Leistungssyntheserechnung f\u00fcr Turboflugtriebwerke",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Lenkverfahren",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Life Support Systems and In-Situ Resources Utilization",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Lineare Sch\u00e4tzverfahren",
+    "containers": [
+      "C"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Luftfahrttriebwerke und Verbrennung",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Machine Learning for Data-Integrated Simulations (inaktiv seit SS26, da umbenannt)",
+    "containers": [
+      "A",
+      "I",
+      "Z"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Machine Learning Methods in Mechanics",
+    "containers": [
+      "A",
+      "B",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Maschinelles Lernen f\u00fcr datenintegrierte Simulationen",
+    "containers": [
+      "A",
+      "I",
+      "Z"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Materialerm\u00fcdung und Bruchmechanik von metallischen Werkstoffen",
+    "containers": [
+      "A",
+      "B",
+      "D"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Materialerm\u00fcdung und Bruchmechanik von metallischen Werkstoffen I",
+    "containers": [
+      "A",
+      "B",
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Materialpr\u00fcfungen und Kennwertermittlung f\u00fcr FVK-Simulationen",
+    "containers": [
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Mathematische Methoden in der Str\u00f6mungsmechanik",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Measurement methods for droplet dynamic applications",
+    "containers": [
+      "A",
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Mechanische Systeme (inaktiv seit SoSe26)",
+    "containers": [
+      "E",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Mechanismen der Laminar-Turbulenten Transition",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Mehrgr\u00f6\u00dfenregelung",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Mehrphasenstr\u00f6mungen, Anwendungen und Simulation",
+    "containers": [
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Messdatenerfassung mit LabVIEW",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Messtechnik in der Luft- und Raumfahrt",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Messverfahren des W\u00e4rmetransports",
+    "containers": [
+      "B",
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Methoden der Sicherheitsanalyse (inaktiv seit WS23/24)",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Methoden der Zerst\u00f6rungsfreien Pr\u00fcfung",
+    "containers": [
+      "D",
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Methods of Systems Modeling and Analysis (inaktiv seit WS23/24)",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Modellbildung f\u00fcr Finite Elemente I",
+    "containers": [
+      "B",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Modellbildung f\u00fcr Finite Elemente I & II",
+    "containers": [
+      "B",
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Modellierung von Wiedereintrittsstr\u00f6mungen",
+    "containers": [
+      "A",
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Model Order reduction methods for linear systems",
+    "containers": [
+      "A",
+      "B",
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Moderne Methoden der Regelungstechnik",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Monte Carlo Methods for Engineering",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Multidisciplinary Approach to Space Sustainability",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Mustererkennung und Bildverstehen",
+    "containers": [
+      "C"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Mustererkennung und Optimierung (inaktiv)",
+    "containers": [
+      "C"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Nachhaltige Energie- und Verkehrssysteme",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Nachhaltige Produktionsprozesse",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Nachhaltigkeit und Verantwortung in der Luft- und Raumfahrt",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "NASA's SPICE toolkit",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Nichtglatte Dynamik",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Nichtlineare Dynamik mechanischer Systeme",
+    "containers": [
+      "A"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Nichtlineare Finite Elemente",
+    "containers": [
+      "A",
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Nichtlineare Kontinuumsmechanik",
+    "containers": [
+      "A",
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Nichtlineare Methoden der Tragwerksberechnung",
+    "containers": [
+      "A",
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Nichtlineare Optimierung",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Nichtlineare Regelung (inaktiv seit WS23/24)",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Nichtlineare und digitale Regelung (inaktiv)",
+    "containers": [
+      "C"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Nonlinear Flight Control Systems",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Nonlinear Structural Dynamics",
+    "containers": [
+      "A",
+      "B",
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Numerical Simulation of Complex Flows",
+    "containers": [
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Numerische Modellierung von Mehrphasenstr\u00f6mungen",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Numerische Str\u00f6mungsmechanik",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Numerische Verbrennungssimulation",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Optimale Tragwerksauslegung (inaktiv seit SS26)",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Optimalsteuerung in der Luft- und Raumfahrttechnik",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Optimierung und Optimalsteuerung",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Optische Str\u00f6mungsmesstechnik",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Orbital Mechanics in Low Earth Orbit",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Pattern Recognition",
+    "containers": [
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Photogrammetrische Computer Vision",
+    "containers": [
+      "C"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Plasmatechnik",
+    "containers": [
+      "H"
+    ],
+    "cp": 9,
+    "conflicts": []
+  },
+  {
+    "name": "Praktikum CubeSat-Technik",
+    "containers": [
+      "H",
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Probabilistik und Monte-Carlo-Methoden",
+    "containers": [
+      "A",
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Profilentwurf",
+    "containers": [
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Programmierung  von Discontinuous-Galerkin-Verfahren",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Progress in Thermofluiddynamics (inaktiv)",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Project-Based Seminar: AI in Aerospace Engineering",
+    "containers": [
+      "E",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Quantum Computing for Engineers",
+    "containers": [
+      "A",
+      "B",
+      "C",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Raketentreibstoffe (inaktiv)",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Raketentreibstoffe I",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Raketentreibstoffe I + II (inaktiv seit SoSe24)",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Raketentreibstoffe II",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Raumfahrtinstrumente",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Raumfahrttechnik I",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Raumfahrttechnik II (inaktiv)",
+    "containers": [
+      "H"
+    ],
+    "cp": 9,
+    "conflicts": []
+  },
+  {
+    "name": "Raumsonden",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Raumstationen - Systems and Exploitation (inaktiv)",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Regelung und Systementwurf",
+    "containers": [
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Regelung von Gasturbinen",
+    "containers": [
+      "E",
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Regelung von Windenergieanlagen und Windparks",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Reibungsbehaftete Hyperschallstr\u00f6mung",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Reibungsfreie Hyperschallstr\u00f6mung",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Robuste Regelung",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Roverentwicklung f\u00fcr Explorationsaufgaben",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Roversystemtechnik",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Safe and Cyber-secure Complex Systems",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Safety for Complex Systems",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Safety-critical Software Programming in Ada",
+    "containers": [
+      "C"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Satellite Design Workshop",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Satellite Instruments I",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Satellite Instruments II",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Satellitenbetrieb",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Satellitenbetrieb am Beispiel des Kleinsatelliten Flying Laptop",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Satelliteninstrumente (inaktiv)",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Satellitennavigation",
+    "containers": [
+      "E",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Satellitenregelung",
+    "containers": [
+      "E",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Sch\u00e4tzverfahren",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Sch\u00e4tzverfahren und Flugmesstechnik",
+    "containers": [
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Schaufelk\u00fchlungsauslegung",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Schaufelschwingungen in Turbomaschinen",
+    "containers": [
+      "A",
+      "B",
+      "G",
+      "Z"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Selected Chapters in Data Processing: Microstructure Analysis and Synthesis",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Selected Topics of Spacecraft Guidance and Control",
+    "containers": [
+      "E",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Seminar Angewandte Finite Elemente",
+    "containers": [
+      "B",
+      "F"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Seminar Entwurfssprachen",
+    "containers": [
+      "C"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Seminar Systems Architecting",
+    "containers": [
+      "C"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Seminar zu Mehrphasenstr\u00f6mungen",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Sicherheit und Zuverl\u00e4ssigkeit von Gasturbinenanlagen (inaktiv)",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Simulation gekoppelter Probleme mit der FEM",
+    "containers": [
+      "A",
+      "B",
+      "D"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Simulation in der Kunststoffverarbeitung",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Simulation verd\u00fcnnter Gase und Plasmen",
+    "containers": [
+      "B",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Simulation von Mehrphasen- und Mehrskalen-Materialien mit Homogenisierungsans\u00e4tzen",
+    "containers": [
+      "A",
+      "B",
+      "D"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Simultaneous Localization and Mapping (SLAM)",
+    "containers": [
+      "C",
+      "E",
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Software Development for Spacecrafts",
+    "containers": [
+      "C",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Software Systems for Space Applications",
+    "containers": [
+      "C",
+      "E",
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Softwaretechnik",
+    "containers": [
+      "C"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Sonderkreisl\u00e4ufe und Gasturbinenprozesse",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Space Radiation (Weltraumstrahlung)",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Space Station Design Workshop",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Space Stations - Systems and Exploitation (inaktiv seit WS25/26)",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Spaceflight Simulator",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Spaceflight Technology in Popular Culture",
+    "containers": [
+      "F",
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Speziell Probleme der W\u00e4rme\u00fcbetragung",
+    "containers": [
+      "A",
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Spezielle Methoden der Systemtechnik (inaktiv seit WS23/24)",
+    "containers": [
+      "C",
+      "E"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Start-up Workshop in der Luft- und Raumfahrttechnik",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Statik III (inaktiv)",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Staustrahl- und Kombinationsantriebe",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Stochastische Tragwerksanalyse und Optimierung",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Str\u00f6mungsmesstechnik",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Str\u00f6mungsmesstechnik und Visualisierung",
+    "containers": [
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Strukturdynamik (inaktiv)",
+    "containers": [
+      "A",
+      "B",
+      "D",
+      "E",
+      "F",
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Strukturdynamik - Programmierseminar (inaktiv seit WS24/25)",
+    "containers": [
+      "A",
+      "B",
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Strukturdynamik - Programmierseminar",
+    "containers": [
+      "A",
+      "B",
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Strukturdynamik (71780)",
+    "containers": [
+      "A",
+      "B",
+      "D",
+      "E",
+      "F",
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Strukturmechanik und Diskretisierung in 2D/3D (inaktiv)",
+    "containers": [
+      "A",
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Systementwurf II",
+    "containers": [
+      "E"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Systemsimulation und Systemverifikation in der Satellitenentwicklung",
+    "containers": [
+      "H"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Systemtheoretische Methoden der Flugregelung",
+    "containers": [
+      "C",
+      "E",
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Technologie- und Dimensionierungsgrundlagen f\u00fcr Bauteile aus Faserkunststoffverbund (FKV)",
+    "containers": [
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Theorie und Anwendung expliziter FE-Simulationsmethoden",
+    "containers": [
+      "B",
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Thermodynamik der Gemische (inatkiv seit SoSe26)",
+    "containers": [
+      "A"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Tragfl\u00fcgelaerodynamik",
+    "containers": [
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Tragwerksoptimierung (inaktiv seit SoSe26)",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Turboflugtriebwerke - Projekt",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Turbomachinery",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Turbomachinery Blade Vibrations",
+    "containers": [
+      "A",
+      "B",
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Turbomaschinen - Projekt (inaktiv)",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Turbulence in Aerospace Engineering",
+    "containers": [
+      "B"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Turbulent Flow Simulations with Physical and Data-Driven Methods",
+    "containers": [
+      "A",
+      "B",
+      "I"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Turbulenz (inaktiv)",
+    "containers": [
+      "A",
+      "B"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Turbulenz- und Verbrennungsmodellierung",
+    "containers": [
+      "A",
+      "B",
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Umweltaerodynamik",
+    "containers": [
+      "Z"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Unkonventionelle Raumfahrtantriebe",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Verbrennungsprobleme der Luft- und Raumfahrt (inatkiv seit SoSe26)",
+    "containers": [
+      "A",
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Verkehrstelematik (inaktiv)",
+    "containers": [
+      "C"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Versuchs- und Messtechnik f\u00fcr Gasturbinen und Turbomaschinen",
+    "containers": [
+      "B",
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Vorauslegung f\u00fcr Leichtbaukonstruktionen in der Luft- und Raumfahrttechnik",
+    "containers": [
+      "A",
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "W\u00e4rmetransportprozesse (inaktiv seit WiSe 26/27)",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "W\u00e4rme\u00fcbertragung in Turbomaschinen (inaktiv seit WiSe 26/27)",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "W\u00e4rme\u00fcbertragungsintensivierung",
+    "containers": [
+      "G"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Werkstoffe f\u00fcr Turbomaschinen",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Werkstoffe und Fertigungsverfahren der Luft- und Raumfahrt",
+    "containers": [
+      "D",
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Werkstoffe und Verfahren f\u00fcr Antriebe der Luft- und Raumfahrt",
+    "containers": [
+      "D"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Werkstofftechnik metallischer Werkstoffe",
+    "containers": [
+      "D"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Wiedereintrittstechnologie",
+    "containers": [
+      "H"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Windenergie 1 - Grundlagen Windenergie",
+    "containers": [
+      "F",
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Windenergie 2 - Planung und Betrieb von Windparks",
+    "containers": [
+      "Z"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Windenergie 3 - Entwurf von Windenergieanlagen",
+    "containers": [
+      "F",
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Windenergie 4 \u2013 Windenergie-Projekt",
+    "containers": [
+      "G"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Wind Turbine Aerodynamics and Acoustics and Acoustics",
+    "containers": [
+      "F"
+    ],
+    "cp": 3,
+    "conflicts": []
+  },
+  {
+    "name": "Wissensverarbeitung und Softcomputing (inaktiv)",
+    "containers": [
+      "C"
+    ],
+    "cp": 6,
+    "conflicts": []
+  },
+  {
+    "name": "Workshop Digitale Entwurfsmethoden",
+    "containers": [
+      "C"
+    ],
+    "cp": 3,
+    "conflicts": []
+  }
+]

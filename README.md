@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Uni-Workspace
+
+A focused desktop & web workspace for university studies (Aerospace Engineering / MAPLER curriculum), combining curriculum planning, exam deadline tracking, study-block scheduling, and local lecture file management.
+
+## Features
+- **MasterPlan (MAPLER):** Container-based credit tracking (`Wahlpflichtmodule`, `Spezialisierungsrichtung I & II`, `Ergänzung`, `Fachaffine SQ`), conflict detection, semester mapping, and one-click local semester/lecture folder creation. Persisted directly in `workspace_data.json` (with automatic one-time migration from `localStorage`).
+- **Dashboard:** Exam period timeline bar, semester readiness summary, urgent exam alerts, and upcoming exam CRUD with per-lecture confidence sliders.
+- **Exam Planner:** Month calendar displaying exams and manual study blocks with add/edit/clone/delete controls.
+- **Lecture Browser (`LectureNexus`):** Local folder/file explorer, inline PDF preview, Xournal++ (`.xopp` with automatic `template.xopp` cloning) and native `xdg-open` launching, per-lecture confidence `%`, Markdown scratchpad notes, linked exams, and lecture metadata (credits, grade, category, container, professor).
+- **Hardened Local Backend:** All filesystem endpoints enforce `path.relative()` boundary containment, root-deletion guards, direct `spawn` (no shell interpolation), and atomic JSON writes with rolling `.bak` backups.
 
 ## Getting Started
-
-First, run the development server:
-
 ```bash
+# Install dependencies
+npm install
+
+# Development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Production build & start
+npm run build
+npm run start
+
+# Desktop app (Electron + production Next.js server)
+./launch.sh
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Verification
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+```text
+uni-workspace/
+├─ electron-main.js
+├─ launch.sh
+├─ settings.json
+├─ package.json
+└─ src/
+   ├─ lib/
+   │  └─ workspace-fs.ts          # Settings, path boundary validation, atomic JSON writes
+   ├─ types/
+   │  └─ index.ts                 # WorkspaceData, MasterPlanState, WorkspaceUIContext
+   ├─ app/
+   │  ├─ layout.tsx
+   │  ├─ globals.css
+   │  ├─ manifest.ts
+   │  ├─ page.tsx                 # Main workspace shell & Overview view
+   │  └─ api/
+   │     ├─ data/route.ts         # Atomic workspace_data.json persistence + .bak backup
+   │     ├─ settings/route.ts     # Validated atomic settings.json persistence
+   │     ├─ files/route.ts        # Safe directory listing
+   │     ├─ folder/route.ts       # Safe mkdir / rmdir with root & traversal guards
+   │     ├─ open/route.ts         # Shell-free xournalpp / xdg-open launcher
+   │     └─ serve-file/route.ts   # Safe inline PDF / file streaming
+   └─ components/
+      ├─ layout/Sidebar.tsx
+      ├─ dashboard/Dashboard.tsx
+      ├─ planner/Planner.tsx
+      ├─ master-plan/
+      │  ├─ MasterPlan.tsx
+      │  └─ catalog.json
+      ├─ lecture/LectureNexus.tsx
+      └─ shared/
+         ├─ Icons.tsx
+         └─ Modal.tsx
+```

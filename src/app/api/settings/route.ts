@@ -1,32 +1,47 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs/promises';
 import path from 'path';
-
-const SETTINGS_FILE = path.join(process.cwd(), 'settings.json');
-
-const defaultSettings = {
-  homeFolder: '/home/apollon/Documents/Uni',
-  workspaceTitle: 'AeroSpace Workspace',
-  enableFlicker: true,
-  pomoWorkTime: 25,
-  pomoBreakTime: 5
-};
+import { getSettings, SETTINGS_FILE, writeJsonAtomic } from '@/lib/workspace-fs';
+import type { AppSettings } from '@/types';
 
 export async function GET() {
-  try {
-    const data = await fs.readFile(SETTINGS_FILE, 'utf-8');
-    return NextResponse.json(JSON.parse(data));
-  } catch (error) {
-    return NextResponse.json(defaultSettings);
-  }
+  const settings = await getSettings();
+  return NextResponse.json(settings);
 }
 
 export async function POST(request: Request) {
   try {
-    const data = await request.json();
-    await fs.writeFile(SETTINGS_FILE, JSON.stringify(data, null, 2));
-    return NextResponse.json({ success: true });
+    const body: unknown = await request.json();
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid settings payload' }, { status: 400 });
+    }
+
+    const input = body as Record<string, unknown>;
+    const current = await getSettings();
+
+    const homeFolder =
+      typeof input.homeFolder === 'string' ? input.homeFolder.trim() : current.homeFolder;
+    if (!homeFolder || !path.isAbsolute(homeFolder)) {
+      return NextResponse.json({ error: 'homeFolder must be an absolute path' }, { status: 400 });
+    }
+
+    const workspaceTitle =
+      typeof input.workspaceTitle === 'string' && input.workspaceTitle.trim().length > 0
+        ? input.workspaceTitle.trim()
+        : current.workspaceTitle;
+
+    const enableFlicker =
+      typeof input.enableFlicker === 'boolean' ? input.enableFlicker : current.enableFlicker;
+
+    const nextSettings: AppSettings = {
+      homeFolder,
+      workspaceTitle,
+      enableFlicker,
+    };
+
+    await writeJsonAtomic(SETTINGS_FILE, nextSettings);
+    return NextResponse.json({ success: true, settings: nextSettings });
   } catch (error) {
+    console.error('Failed to save settings:', error);
     return NextResponse.json({ error: 'Failed to save settings' }, { status: 500 });
   }
 }

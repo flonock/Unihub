@@ -12,6 +12,7 @@ function createWindow () {
     }
   });
 
+  // Keep http://localhost:3000 so Electron preserves existing localStorage origin (e.g. MasterPlan migration)
   win.loadURL('http://localhost:3000');
 }
 
