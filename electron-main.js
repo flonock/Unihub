@@ -6,7 +6,7 @@ function createWindow () {
     height: 900,
     title: 'Aerospace Workspace',
     autoHideMenuBar: true,
-    backgroundColor: '#191724',
+    backgroundColor: '#1e1e2e',
     webPreferences: {
       nodeIntegration: false
     }

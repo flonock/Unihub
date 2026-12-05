@@ -1,6 +1,17 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  PanelLeft,
+  Settings,
+  Check,
+  Loader2,
+  AlertTriangle,
+  FileText,
+  ExternalLink,
+  PenTool,
+  X,
+} from 'lucide-react';
 import Dashboard from '@/components/dashboard/Dashboard';
 import Planner from '@/components/planner/Planner';
 import LectureNexus from '@/components/lecture/LectureNexus';
@@ -13,15 +24,25 @@ import type {
   FileEntry,
   LectureMeta,
   MasterPlanState,
+  ThemeId,
   WorkspaceData,
   WorkspaceTask,
   WorkspaceUIContext,
 } from '@/types';
 
+const THEME_OPTIONS: { id: ThemeId; label: string }[] = [
+  { id: 'dark', label: 'Orbital Mocha (Default)' },
+  { id: 'graphite', label: 'Graphite / Silver' },
+  { id: 'nord', label: 'Polar / Nord' },
+  { id: 'rose', label: 'Dusk / Rose' },
+  { id: 'forest', label: 'Canopy / Forest' },
+  { id: 'light', label: 'Daylight' },
+];
+
 const DEFAULT_SETTINGS: AppSettings = {
   homeFolder: '/home/apollon/Documents/Uni',
   workspaceTitle: 'AeroSpace Workspace',
-  enableFlicker: true,
+  theme: 'dark',
 };
 
 const DEFAULT_DATA: WorkspaceData = {
@@ -36,6 +57,7 @@ const DEFAULT_DATA: WorkspaceData = {
 
 export default function Workspace() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('MISSION_CONTROL');
+  const [railHidden, setRailHidden] = useState(false);
 
   const [files, setFiles] = useState<FileEntry[]>([]);
   const [currentPath, setCurrentPath] = useState('');
@@ -45,7 +67,7 @@ export default function Workspace() {
   const [selectedSemester, setSelectedSemester] = useState<string>('');
   const [lectures, setLectures] = useState<string[]>([]);
 
-  // Dialogs (controlled React state — no DOM queries)
+  // Dialogs (controlled React state)
   const [promptData, setPromptData] = useState<{
     message: string;
     resolve: (val: string | null) => void;
@@ -70,9 +92,10 @@ export default function Workspace() {
     });
   }, []);
 
-  // Settings
+  // Settings & Theme
   const [appConfig, setAppConfig] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [settingsData, setSettingsData] = useState<AppSettings | null>(null);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -82,11 +105,47 @@ export default function Workspace() {
         setAppConfig({
           homeFolder: cfg.homeFolder || DEFAULT_SETTINGS.homeFolder,
           workspaceTitle: cfg.workspaceTitle || DEFAULT_SETTINGS.workspaceTitle,
-          enableFlicker: cfg.enableFlicker ?? DEFAULT_SETTINGS.enableFlicker,
+          theme: cfg.theme || 'dark',
         });
       })
       .catch(err => console.error('Failed to load settings:', err));
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = appConfig.theme || 'dark';
+  }, [appConfig.theme]);
+
+  // Global keyboard shortcuts (Ctrl+B rail toggle, Alt+1/2/3 nav, Esc close overlays)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setRailHidden(prev => !prev);
+      } else if (e.altKey && e.key === '1') {
+        e.preventDefault();
+        setActiveTab('MISSION_CONTROL');
+        setCurrentPath('');
+      } else if (e.altKey && e.key === '2') {
+        e.preventDefault();
+        setActiveTab('PLANNER');
+      } else if (e.altKey && e.key === '3') {
+        e.preventDefault();
+        setActiveTab('MASTER_PLAN');
+      } else if (e.key === 'Escape') {
+        if (pdfPreviewFile) setPdfPreviewFile(null);
+        else if (settingsData) setSettingsData(null);
+        else if (confirmData) {
+          confirmData.resolve(false);
+          setConfirmData(null);
+        } else if (promptData) {
+          promptData.resolve(null);
+          setPromptData(null);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pdfPreviewFile, settingsData, confirmData, promptData]);
 
   const openSettings = async () => {
     try {
@@ -96,7 +155,7 @@ export default function Workspace() {
         setSettingsData({
           homeFolder: cfg.homeFolder || appConfig.homeFolder,
           workspaceTitle: cfg.workspaceTitle || appConfig.workspaceTitle,
-          enableFlicker: cfg.enableFlicker ?? appConfig.enableFlicker,
+          theme: cfg.theme || appConfig.theme || 'dark',
         });
         return;
       }
@@ -119,8 +178,12 @@ export default function Workspace() {
         setSaveError(body.error || 'Failed to save settings.');
         return;
       }
+      const homeChanged = settingsData.homeFolder !== appConfig.homeFolder;
+      setAppConfig(settingsData);
       setSettingsData(null);
-      window.location.reload();
+      if (homeChanged) {
+        window.location.reload();
+      }
     } catch (err) {
       console.error(err);
       setSaveError('Network error while saving settings.');
@@ -132,6 +195,7 @@ export default function Workspace() {
   const [dataLoaded, setDataLoaded] = useState(false);
   const latestDataRef = useRef<WorkspaceData>(DEFAULT_DATA);
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const saveData = useCallback(
     (updater: WorkspaceData | ((prev: WorkspaceData) => WorkspaceData)) => {
@@ -139,8 +203,8 @@ export default function Workspace() {
         typeof updater === 'function' ? updater(latestDataRef.current) : updater;
       latestDataRef.current = nextData;
       setData(nextData);
+      setSaveState('saving');
 
-      // Serialize writes so rapid edits cannot race on disk
       const writePromise = saveQueueRef.current.then(async () => {
         try {
           const res = await fetch('/api/data', {
@@ -151,12 +215,17 @@ export default function Workspace() {
           if (!res.ok) {
             const body = await res.json().catch(() => ({}));
             setSaveError(body.error || `Save failed (HTTP ${res.status})`);
+            setSaveState('error');
           } else {
             setSaveError(null);
+            setSaveState('saved');
+            if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+            savedTimerRef.current = setTimeout(() => setSaveState('idle'), 2200);
           }
         } catch (err) {
           console.error('Failed to save workspace data:', err);
           setSaveError('Failed to save workspace data. Check server connection.');
+          setSaveState('error');
         }
       });
 
@@ -166,7 +235,7 @@ export default function Workspace() {
     []
   );
 
-  // Load workspace_data.json (with legacy one-time migration if exams/todos/events exist)
+  // Load workspace_data.json
   useEffect(() => {
     fetch('/api/data')
       .then(res => res.json())
@@ -237,10 +306,7 @@ export default function Workspace() {
         latestDataRef.current = d;
         setData(d);
         setDataLoaded(true);
-
-        if (migrated) {
-          saveData(d);
-        }
+        if (migrated) saveData(d);
       })
       .catch(err => {
         console.error('Failed to load workspace data:', err);
@@ -270,9 +336,9 @@ export default function Workspace() {
   };
 
   const getConfidenceColor = (val: number) => {
-    if (val < 50) return 'var(--love)';
-    if (val < 80) return 'var(--gold)';
-    return 'var(--pine)';
+    if (val < 50) return 'var(--danger)';
+    if (val < 80) return 'var(--warning)';
+    return 'var(--positive)';
   };
 
   const updateConf = (path: string, val: number) => {
@@ -336,7 +402,11 @@ export default function Workspace() {
           .map(f => f.name);
         setSemesters(sems);
         if (sems.length > 0) {
-          const defaultSem = sems.includes('Semester 2') ? 'Semester 2' : sems[0];
+          const defaultSem = sems.includes('Semester 3')
+            ? 'Semester 3'
+            : sems.includes('Semester 2')
+              ? 'Semester 2'
+              : sems[0];
           setSelectedSemester(defaultSem);
           setCurrentPath(defaultSem);
         }
@@ -381,9 +451,9 @@ export default function Workspace() {
     };
   }, [currentPath, selectedSemester]);
 
-  // Folder & Container Handlers
+  // Folder Handlers
   const handleAddSemester = async () => {
-    const name = await asyncPrompt('Enter new semester name (e.g. Semester 3):');
+    const name = await asyncPrompt('Enter new semester name (e.g. Semester 6):');
     if (!name) return;
     try {
       const res = await fetch('/api/folder', {
@@ -420,7 +490,7 @@ export default function Workspace() {
   };
 
   const handleDeleteFolder = async (pathToDelete: string) => {
-    const ok = await asyncConfirm(`Are you sure you want to delete ${pathToDelete} and all its contents?`);
+    const ok = await asyncConfirm(`Delete "${pathToDelete}" and all of its contents? This cannot be undone.`);
     if (!ok) return;
     await fetch('/api/folder', {
       method: 'DELETE',
@@ -505,9 +575,7 @@ export default function Workspace() {
     saveData(prev => ({ ...prev, tasks: [...(prev.tasks || []), cloned] }));
   };
 
-  const cancelEditTask = () => {
-    resetTaskForm();
-  };
+  const cancelEditTask = () => resetTaskForm();
 
   const handleDeleteTask = (id: string) => {
     saveData(prev => ({
@@ -534,7 +602,7 @@ export default function Workspace() {
   };
 
   const handleNewNote = async () => {
-    const noteName = await asyncPrompt('Enter note name (without extension):');
+    const noteName = await asyncPrompt('Enter Xournal++ note name (without extension):');
     if (!noteName) return;
     const newPath = currentPath ? `${currentPath}/${noteName}.xopp` : `${noteName}.xopp`;
     await fetch('/api/open', {
@@ -554,7 +622,6 @@ export default function Workspace() {
     setActiveTab('BROWSER');
   };
 
-  // MasterPlan Persistence Handler
   const handleSaveMasterPlan = useCallback(
     (nextPlan: MasterPlanState) => {
       saveData(prev => ({ ...prev, masterPlan: nextPlan }));
@@ -562,12 +629,12 @@ export default function Workspace() {
     [saveData]
   );
 
-  // Timeline Renderer
+  // Timeline Renderer (Project Studio styling)
   const renderTimeline = () => {
     if (!data.examPeriodStart || !data.examPeriodEnd) {
       return (
-        <div style={{ color: 'var(--subtle)', fontSize: '0.8rem', marginTop: '5px' }}>
-          [ PLEASE SET EXAM PERIOD DATES TO VIEW TIMELINE ]
+        <div style={{ color: 'var(--muted)', fontSize: '13px', padding: '20px 0', textAlign: 'center' }}>
+          Set exam period start and end dates above to visualize your exam timeline.
         </div>
       );
     }
@@ -577,8 +644,8 @@ export default function Workspace() {
     const totalMs = end.getTime() - start.getTime();
     if (totalMs <= 0) {
       return (
-        <div style={{ color: 'var(--love)', marginTop: '5px' }}>
-          [ ERROR: END DATE MUST BE AFTER START DATE ]
+        <div style={{ color: 'var(--danger)', fontSize: '13px', padding: '12px 0' }}>
+          End date must be after start date.
         </div>
       );
     }
@@ -588,7 +655,7 @@ export default function Workspace() {
 
     const getPercent = (d: Date) => {
       const p = ((d.getTime() - start.getTime()) / totalMs) * 100;
-      return Math.max(0, Math.min(100, p));
+      return Math.max(2, Math.min(98, p));
     };
 
     type TNode = {
@@ -601,7 +668,7 @@ export default function Workspace() {
     };
 
     const nodes: TNode[] = [
-      { id: 'today', label: 'TODAY', dateObj: today, dateStr: today.toISOString().split('T')[0], type: 'today' },
+      { id: 'today', label: 'Today', dateObj: today, dateStr: today.toISOString().split('T')[0], type: 'today' },
     ];
 
     const currentExams = (data.tasks || []).filter(t => {
@@ -609,8 +676,6 @@ export default function Workspace() {
       const eSem = t.linkedSemester || (t.linkedLecture ? t.linkedLecture.split('/')[0] : selectedSemester);
       return eSem === selectedSemester;
     });
-
-    const datelessExams = currentExams.filter(e => !e.dueDate);
 
     currentExams
       .filter(e => Boolean(e.dueDate))
@@ -636,49 +701,12 @@ export default function Workspace() {
     let aboveCounter = 0;
     let lastExamP = -999;
     let lastEventP = -999;
-    let isFirstGap = true;
 
     return (
-      <div style={{ position: 'relative', height: '145px', background: 'var(--base)', border: '1px solid var(--muted)', overflowX: 'auto', overflowY: 'hidden' }}>
-        <div style={{ minWidth: '1000px', height: '100%', position: 'relative' }}>
-          {datelessExams.length > 0 && (
-            <div style={{ position: 'absolute', left: '10px', top: '10px', zIndex: 10, display: 'flex', flexDirection: 'column', gap: '4px', background: 'rgba(35, 33, 54, 0.8)', padding: '5px 10px', border: '1px dashed var(--muted)', borderRadius: '4px', maxHeight: '120px', overflowY: 'auto', backdropFilter: 'blur(2px)' }}>
-              <div style={{ fontSize: '0.65rem', color: 'var(--gold)', fontWeight: 'bold' }}>UNSCHEDULED EXAMS:</div>
-              {datelessExams.map(e => {
-                const conf = e.linkedLecture ? (data.confidences?.[e.linkedLecture] ?? null) : null;
-                const color = conf !== null ? getConfidenceColor(conf) : 'var(--muted)';
-                return (
-                  <div key={`dateless-${e.id}`} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: 'var(--text)' }}>
-                    <span
-                      style={{ cursor: e.linkedLecture ? 'pointer' : 'default' }}
-                      onClick={() => e.linkedLecture && navigateToLink(e.linkedLecture)}
-                      className={e.linkedLecture ? 'link-hover' : ''}
-                    >
-                      {e.title}
-                    </span>
-                    {e.linkedLecture && (
-                      <span
-                        onClick={async ev => {
-                          ev.stopPropagation();
-                          const val = await asyncPrompt(`Set confidence for ${e.title} (0-100):`, conf !== null ? conf.toString() : '0');
-                          if (val !== null) updateConf(e.linkedLecture!, parseInt(val, 10) || 0);
-                        }}
-                        style={{ color, cursor: 'pointer', border: `1px solid ${color}`, borderRadius: '2px', padding: '0 4px', fontSize: '0.65rem' }}
-                        title="Edit Confidence"
-                      >
-                        [{conf !== null ? `${conf}%` : '--'}]
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Central axis */}
-          <div style={{ position: 'absolute', left: 0, right: 0, top: '90px', height: '2px', background: 'var(--surface)', overflow: 'hidden' }}>
-            <div className="timeline-axis-stream" />
-          </div>
+      <div style={{ position: 'relative', height: '148px', background: 'var(--rail)', border: '1px solid var(--line-subtle)', borderRadius: 'var(--radius)', overflowX: 'auto', overflowY: 'hidden' }}>
+        <div style={{ minWidth: '820px', height: '100%', position: 'relative' }}>
+          {/* Axis line */}
+          <div style={{ position: 'absolute', left: '16px', right: '16px', top: '90px', height: '2px', background: 'var(--line)' }} />
 
           {/* Multi-day study blocks */}
           {studyBlocks.map(e => {
@@ -688,12 +716,12 @@ export default function Workspace() {
             const sP = getPercent(new Date(startStr));
             const eP = getPercent(new Date(endStr));
             if (eP < getPercent(today)) return null;
-            const wP = Math.max(0.2, eP - sP);
+            const wP = Math.max(0.4, eP - sP);
             return (
               <div
                 key={`bar-ev-${e.id}`}
-                style={{ position: 'absolute', left: `${sP}%`, width: `${wP}%`, height: '4px', top: '92px', background: 'var(--gold)', opacity: 0.35, borderRadius: '2px' }}
-                title={`STUDY BLOCK: ${e.title}`}
+                style={{ position: 'absolute', left: `${sP}%`, width: `${wP}%`, height: '4px', top: '89px', background: 'var(--positive)', opacity: 0.55, borderRadius: '999px' }}
+                title={`Study Block: ${e.title}`}
               />
             );
           })}
@@ -702,7 +730,7 @@ export default function Workspace() {
             const p = getPercent(n.dateObj);
             const isExam = n.type === 'exam';
             const isToday = n.type === 'today';
-            const color = isToday ? 'var(--foam)' : isExam ? 'var(--love)' : 'var(--gold)';
+            const color = isToday ? 'var(--primary)' : isExam ? 'var(--danger)' : 'var(--positive)';
 
             let labelBottom = 'auto';
             let labelTop = 'auto';
@@ -710,25 +738,19 @@ export default function Workspace() {
             let tickHeight = '';
 
             if (isExam || isToday) {
-              if (p - lastExamP < 12) {
-                aboveCounter = (aboveCounter + 1) % 3;
-              } else {
-                aboveCounter = 0;
-              }
+              if (p - lastExamP < 12) aboveCounter = (aboveCounter + 1) % 3;
+              else aboveCounter = 0;
               lastExamP = p;
-              tickTop = '65px';
-              tickHeight = '25px';
-              labelBottom = `${145 - 65 + aboveCounter * 16}px`;
+              tickTop = '68px';
+              tickHeight = '22px';
+              labelBottom = `${148 - 64 + aboveCounter * 18}px`;
             } else {
-              if (p - lastEventP < 8) {
-                belowCounter = (belowCounter + 1) % 3;
-              } else {
-                belowCounter = 0;
-              }
+              if (p - lastEventP < 10) belowCounter = (belowCounter + 1) % 3;
+              else belowCounter = 0;
               lastEventP = p;
-              tickTop = '90px';
-              tickHeight = '15px';
-              labelTop = `${105 + belowCounter * 14}px`;
+              tickTop = '92px';
+              tickHeight = '14px';
+              labelTop = `${108 + belowCounter * 15}px`;
             }
 
             let gapEl: React.ReactNode = null;
@@ -737,23 +759,19 @@ export default function Workspace() {
               const nextP = getPercent(next.dateObj);
               const midP = (p + nextP) / 2;
               const gapDays = Math.round((next.dateObj.getTime() - n.dateObj.getTime()) / (1000 * 3600 * 24));
-              if (gapDays > 0 && nextP - p > 4) {
-                const gapClass = isFirstGap ? 'timeline-gap' : '';
-                isFirstGap = false;
+              if (gapDays > 0 && nextP - p > 4.5) {
                 gapEl = (
                   <div
                     key={`gap-${i}`}
-                    className={gapClass}
                     style={{
                       position: 'absolute',
                       left: `${midP}%`,
                       top: '96px',
                       transform: 'translateX(-50%)',
-                      color: next.type === 'exam' ? 'var(--love)' : 'var(--subtle)',
-                      fontSize: '0.65rem',
+                      fontFamily: 'var(--font-mono)',
+                      color: 'var(--muted)',
+                      fontSize: '10.5px',
                       whiteSpace: 'nowrap',
-                      zIndex: 1,
-                      fontWeight: next.type === 'exam' ? 'bold' : 'normal',
                     }}
                   >
                     {gapDays}d
@@ -762,31 +780,14 @@ export default function Workspace() {
               }
             }
 
-            let confStr: React.ReactNode = null;
-            if (isExam && n.link) {
-              const c = data.confidences?.[n.link] ?? null;
-              const cColor = c !== null ? getConfidenceColor(c) : 'var(--muted)';
-              confStr = (
-                <span
-                  onClick={async e => {
-                    e.stopPropagation();
-                    const val = await asyncPrompt(`Set confidence for ${n.label} (0-100):`, c !== null ? c.toString() : '0');
-                    if (val !== null) updateConf(n.link!, parseInt(val, 10) || 0);
-                  }}
-                  style={{ color: cColor, marginLeft: '4px', cursor: 'pointer', textDecoration: 'none' }}
-                  title="Edit Confidence"
-                >
-                  [{c !== null ? c : '--'}%]
-                </span>
-              );
-            }
+            const conf = isExam && n.link ? (data.confidences?.[n.link] ?? null) : null;
 
             return (
               <div key={`n-${n.id}`}>
-                <div
-                  className={isToday ? 'timeline-today-node' : ''}
-                  style={{ position: 'absolute', left: `${p}%`, top: tickTop, height: tickHeight, width: isExam || isToday ? '2px' : '1px', background: color, zIndex: 2 }}
-                />
+                <div style={{ position: 'absolute', left: `${p}%`, top: tickTop, height: tickHeight, width: '2px', background: color, opacity: 0.85 }} />
+                {isToday && (
+                  <div style={{ position: 'absolute', left: `${p}%`, top: '91px', width: '9px', height: '9px', borderRadius: '50%', background: 'var(--primary)', transform: 'translate(-50%, -50%)', boxShadow: '0 0 0 3px var(--primary-soft)' }} />
+                )}
                 <div
                   style={{
                     position: 'absolute',
@@ -795,23 +796,37 @@ export default function Workspace() {
                     top: labelTop,
                     transform: 'translateX(-50%)',
                     color,
-                    fontSize: isExam || isToday ? '0.75rem' : '0.65rem',
-                    fontWeight: isExam || isToday ? 'bold' : 'normal',
+                    fontSize: isExam || isToday ? '12px' : '11px',
+                    fontWeight: isExam || isToday ? 600 : 500,
                     whiteSpace: 'nowrap',
                     zIndex: 3,
                   }}
                 >
                   <span
                     style={{ cursor: n.link ? 'pointer' : 'default' }}
-                    className={`timeline-node-label ${n.link ? 'link-hover' : ''}`}
-                    onClick={() => {
-                      if (n.link) navigateToLink(n.link);
-                    }}
-                    title={n.link ? `Jump to ${n.link}` : undefined}
+                    onClick={() => n.link && navigateToLink(n.link)}
+                    title={n.link ? `Open ${n.link}` : undefined}
                   >
                     {n.label}
                   </span>
-                  {confStr}
+                  {isExam && n.link && (
+                    <span
+                      onClick={async e => {
+                        e.stopPropagation();
+                        const val = await asyncPrompt(`Set confidence for ${n.label} (0–100):`, conf !== null ? conf.toString() : '0');
+                        if (val !== null) updateConf(n.link!, parseInt(val, 10) || 0);
+                      }}
+                      style={{
+                        marginLeft: '5px',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '10.5px',
+                        color: conf !== null ? getConfidenceColor(conf) : 'var(--muted)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {conf !== null ? `${conf}%` : '--'}
+                    </span>
+                  )}
                 </div>
                 {gapEl}
               </div>
@@ -837,62 +852,48 @@ export default function Workspace() {
 
     if (urgentExams.length === 0) return null;
 
-    const getAlertMessage = (examName: string, daysLeft: number, link: string) => {
-      const conf = link && data.confidences?.[link] !== undefined ? data.confidences[link] : 0;
-      if (conf >= 80) {
-        return daysLeft <= 7
-          ? `Final stretch for ${examName}. Confidence is high (${conf}%) — focus on timed practice and rest.`
-          : `${examName} is approaching (${conf}% confidence). Keep reviewing key edge cases.`;
-      }
-      if (conf >= 50) {
-        return daysLeft <= 7
-          ? `${examName} is less than a week away (${conf}% confidence). Prioritize high-yield topics.`
-          : `${examName} is at ${conf}% confidence. Schedule dedicated revision blocks this week.`;
-      }
-      return daysLeft <= 7
-        ? `Critical: ${examName} is in ${daysLeft} days with ${conf}% confidence. Focus on core exam essentials immediately.`
-        : `Low confidence (${conf}%) for ${examName}. Start structured review now.`;
-    };
-
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {urgentExams.map(exam => {
-          let alertColor = 'var(--gold)';
-          let glowColor = 'transparent';
-          if (exam.daysLeft <= 7) {
-            alertColor = 'var(--love)';
-            glowColor = 'var(--love)';
-          } else if (exam.daysLeft <= 9) {
-            alertColor = 'var(--rose)';
-            glowColor = 'var(--rose)';
-          }
-
+          const isCritical = exam.daysLeft <= 7;
+          const conf = exam.linkedLecture && data.confidences?.[exam.linkedLecture] !== undefined
+            ? data.confidences[exam.linkedLecture]
+            : null;
           return (
             <div
               key={`alert-${exam.id}`}
               style={{
-                background: 'var(--surface)',
-                borderLeft: `4px solid ${alertColor}`,
-                borderTop: '1px solid var(--muted)',
-                borderRight: '1px solid var(--muted)',
-                borderBottom: '1px solid var(--muted)',
-                padding: '12px 15px',
+                background: isCritical ? 'var(--danger-bg)' : 'var(--warning-bg)',
+                border: `1px solid color-mix(in srgb, ${isCritical ? 'var(--danger)' : 'var(--warning)'} 35%, transparent)`,
+                borderRadius: 'var(--radius-lg)',
+                padding: '10px 14px',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '16px',
+                justifyContent: 'space-between',
+                gap: '12px',
               }}
             >
-              <div style={{ color: alertColor, fontSize: '1.4rem', fontWeight: 'bold', textShadow: glowColor !== 'transparent' ? `0 0 10px ${glowColor}` : 'none' }}>
-                [!]
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                <AlertTriangle size={16} style={{ color: isCritical ? 'var(--danger)' : 'var(--warning)', flexShrink: 0 }} />
+                <span style={{ fontWeight: 600, fontSize: '13.5px', color: 'var(--text)' }}>{exam.title}</span>
+                <span className={`ps-pill ${isCritical ? 'danger' : 'warning'}`}>
+                  {exam.daysLeft === 0 ? 'Today' : `${exam.daysLeft}d left`}
+                </span>
+                {conf !== null && (
+                  <span style={{ fontSize: '12.5px', color: 'var(--text-2)' }}>
+                    Readiness: <strong style={{ color: getConfidenceColor(conf) }}>{conf}%</strong>
+                  </span>
+                )}
               </div>
-              <div>
-                <div style={{ color: alertColor, fontWeight: 'bold', fontSize: '0.9rem', marginBottom: '4px', letterSpacing: '1px' }}>
-                  UPCOMING EXAM: {exam.title.toUpperCase()} IN {exam.daysLeft} DAYS
-                </div>
-                <div style={{ color: 'var(--text)', fontSize: '0.85rem' }}>
-                  {getAlertMessage(exam.title, exam.daysLeft, exam.linkedLecture || '')}
-                </div>
-              </div>
+              {exam.linkedLecture && (
+                <button
+                  className="btn btn-ghost"
+                  style={{ padding: '3px 9px', fontSize: '12px' }}
+                  onClick={() => navigateToLink(exam.linkedLecture!)}
+                >
+                  Open Lecture
+                </button>
+              )}
             </div>
           );
         })}
@@ -948,73 +949,160 @@ export default function Workspace() {
     renderTimeline,
   };
 
+  const viewTitle =
+    activeTab === 'MISSION_CONTROL'
+      ? `Dashboard · ${selectedSemester || 'All Semesters'}`
+      : activeTab === 'PLANNER'
+        ? 'Exam Planner'
+        : activeTab === 'MASTER_PLAN'
+          ? 'Master Plan'
+          : currentPath || 'Lecture Browser';
+
   return (
-    <div className={`app-container ${!appConfig.enableFlicker ? 'no-flicker' : ''}`}>
+    <div className={`ps-app ${railHidden ? 'rail-hidden' : ''}`}>
+      {/* 44px Project Studio Top Bar */}
+      <header className="ps-top">
+        <button
+          className="icon-button"
+          onClick={() => setRailHidden(prev => !prev)}
+          title="Toggle Sidebar (Ctrl+B)"
+          aria-label="Toggle Sidebar"
+        >
+          <PanelLeft size={16} />
+        </button>
+
+        <div className="ps-brand">
+          <span className="ps-brand-mark" />
+          <span>{appConfig.workspaceTitle}</span>
+        </div>
+
+        <span style={{ color: 'var(--strong-line)', fontSize: '13px', margin: '0 2px' }}>/</span>
+        <span style={{ fontSize: '13px', color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {viewTitle}
+        </span>
+
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {saveState === 'saving' && (
+            <span className="ps-pill neutral" style={{ animation: 'toast-in 150ms ease-out' }}>
+              <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} /> Saving…
+            </span>
+          )}
+          {saveState === 'saved' && (
+            <span className="ps-pill positive" style={{ animation: 'toast-in 150ms ease-out' }}>
+              <Check size={12} /> Saved
+            </span>
+          )}
+          {saveState === 'error' && (
+            <span className="ps-pill danger">Save Error</span>
+          )}
+
+          <button
+            className="btn btn-ghost"
+            onClick={openSettings}
+            style={{ padding: '4px 9px', fontSize: '12.5px' }}
+            title="Workspace Settings"
+          >
+            <Settings size={14} />
+            <span>Settings</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Left Rail */}
       <Sidebar ctx={ctx} />
 
-      <div className="main-content" style={{ flex: 1, padding: '40px', overflowY: 'auto' }}>
-        {saveError && (
-          <div style={{ marginBottom: '20px', padding: '12px 16px', background: 'rgba(235, 111, 146, 0.15)', border: '1px solid var(--love)', borderRadius: '6px', color: 'var(--love)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span><strong>Save Error:</strong> {saveError}</span>
-            <button className="button" style={{ padding: '2px 8px', fontSize: '0.75rem', borderColor: 'var(--love)', color: 'var(--love)' }} onClick={() => setSaveError(null)}>
-              Dismiss
-            </button>
-          </div>
-        )}
+      {/* Main Content Canvas */}
+      <main className="ps-main">
+        <div className="ps-view" key={activeTab === 'BROWSER' ? currentPath : activeTab}>
+          {saveError && (
+            <div
+              style={{
+                marginBottom: '16px',
+                padding: '10px 14px',
+                background: 'var(--danger-bg)',
+                border: '1px solid color-mix(in srgb, var(--danger) 40%, transparent)',
+                borderRadius: 'var(--radius-lg)',
+                color: 'var(--danger)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                fontSize: '13px',
+              }}
+            >
+              <span><strong>Save error:</strong> {saveError}</span>
+              <button className="btn btn-ghost" style={{ padding: '2px 8px', fontSize: '12px' }} onClick={() => setSaveError(null)}>
+                Dismiss
+              </button>
+            </div>
+          )}
 
-        {activeTab === 'MISSION_CONTROL' && <Dashboard ctx={ctx} />}
-        {activeTab === 'MASTER_PLAN' && (
-          <MasterPlan
-            asyncPrompt={asyncPrompt}
-            masterPlan={data.masterPlan}
-            dataLoaded={dataLoaded}
-            onSaveMasterPlan={handleSaveMasterPlan}
-          />
-        )}
-        {activeTab === 'BROWSER' && <LectureNexus ctx={ctx} />}
-        {activeTab === 'PLANNER' && <Planner ctx={ctx} />}
-      </div>
+          {activeTab === 'MISSION_CONTROL' && <Dashboard ctx={ctx} />}
+          {activeTab === 'MASTER_PLAN' && (
+            <MasterPlan
+              asyncPrompt={asyncPrompt}
+              masterPlan={data.masterPlan}
+              dataLoaded={dataLoaded}
+              onSaveMasterPlan={handleSaveMasterPlan}
+              onOpenLecture={navigateToLink}
+            />
+          )}
+          {activeTab === 'BROWSER' && <LectureNexus ctx={ctx} />}
+          {activeTab === 'PLANNER' && <Planner ctx={ctx} />}
+        </div>
+      </main>
 
       {/* Settings Modal */}
       {settingsData && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.8)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 10000 }}>
-          <div style={{ background: 'var(--base)', border: '1px solid var(--muted)', padding: '20px', width: '420px', borderRadius: '8px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
-            <div style={{ color: 'var(--foam)', fontSize: '1.2rem', marginBottom: '20px', fontWeight: 'bold' }}>SYSTEM SETTINGS</div>
-            <div style={{ marginBottom: '15px' }}>
-              <label style={{ color: 'var(--subtle)', fontSize: '0.8rem', display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>WORKSPACE TITLE</label>
-              <input
-                type="text"
-                value={settingsData.workspaceTitle || ''}
-                onChange={e => setSettingsData({ ...settingsData, workspaceTitle: e.target.value })}
-                style={{ width: '100%', background: 'var(--overlay)', color: 'var(--text)', border: '1px solid var(--muted)', padding: '10px', outline: 'none', borderRadius: '4px' }}
-              />
-            </div>
-            <div style={{ marginBottom: '15px' }}>
-              <label style={{ color: 'var(--subtle)', fontSize: '0.8rem', display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>HOME FOLDER ABSOLUTE PATH</label>
-              <input
-                type="text"
-                value={settingsData.homeFolder || ''}
-                onChange={e => setSettingsData({ ...settingsData, homeFolder: e.target.value })}
-                style={{ width: '100%', background: 'var(--overlay)', color: 'var(--text)', border: '1px solid var(--muted)', padding: '10px', outline: 'none', borderRadius: '4px' }}
-              />
-              <div style={{ fontSize: '0.7rem', color: 'var(--muted)', marginTop: '5px' }}>Path where your files, exams, and notes are stored.</div>
-            </div>
-            <div style={{ marginBottom: '25px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <label style={{ color: 'var(--subtle)', fontSize: '0.8rem', fontWeight: 'bold' }}>ENABLE CRT FLICKER</label>
-              <input
-                type="checkbox"
-                checked={settingsData.enableFlicker ?? true}
-                onChange={e => setSettingsData({ ...settingsData, enableFlicker: e.target.checked })}
-                style={{ cursor: 'pointer' }}
-              />
-            </div>
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button className="button" onClick={() => setSettingsData(null)} style={{ color: 'var(--love)', borderColor: 'var(--love)' }}>
-                CANCEL
+        <div className="modal-overlay" onClick={() => setSettingsData(null)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3 className="modal-title">Workspace Settings</h3>
+              <button className="icon-button" onClick={() => setSettingsData(null)} aria-label="Close">
+                <X size={16} />
               </button>
-              <button className="button" onClick={saveSettings} style={{ borderColor: 'var(--pine)', background: 'var(--pine)', color: 'var(--base)', fontWeight: 'bold' }}>
-                SAVE &amp; RELOAD
-              </button>
+            </div>
+            <div className="modal-body">
+              <div className="form-group">
+                <label>Workspace Title</label>
+                <input
+                  className="ps-input"
+                  type="text"
+                  value={settingsData.workspaceTitle || ''}
+                  onChange={e => setSettingsData({ ...settingsData, workspaceTitle: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Theme (Project Studio Palette)</label>
+                <select
+                  className="ps-select"
+                  value={settingsData.theme || 'dark'}
+                  onChange={e => setSettingsData({ ...settingsData, theme: e.target.value as ThemeId })}
+                >
+                  {THEME_OPTIONS.map(t => (
+                    <option key={t.id} value={t.id}>{t.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Home Folder Absolute Path</label>
+                <input
+                  className="ps-input"
+                  type="text"
+                  style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px' }}
+                  value={settingsData.homeFolder || ''}
+                  onChange={e => setSettingsData({ ...settingsData, homeFolder: e.target.value })}
+                />
+                <span style={{ fontSize: '11.5px', color: 'var(--muted)' }}>
+                  Directory storing semesters, lectures, and workspace_data.json.
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '8px' }}>
+                <button className="btn btn-ghost" onClick={() => setSettingsData(null)}>Cancel</button>
+                <button className="btn btn-primary" onClick={saveSettings}>Save Settings</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1022,49 +1110,44 @@ export default function Workspace() {
 
       {/* Expanded PDF Preview Modal */}
       {pdfPreviewFile && (
-        <div
-          style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 10002, display: 'flex', justifyContent: 'center', alignItems: 'center' }}
-          onClick={() => setPdfPreviewFile(null)}
-        >
+        <div className="modal-overlay" onClick={() => setPdfPreviewFile(null)}>
           <div
             onClick={e => e.stopPropagation()}
-            style={{ background: 'var(--base)', padding: '20px', border: '1px solid var(--foam)', borderRadius: '8px', width: '90%', maxWidth: '1400px', height: '90vh', boxShadow: '0 10px 30px rgba(0,0,0,0.8)', display: 'flex', flexDirection: 'column' }}
+            className="modal-content"
+            style={{ maxWidth: '1320px', height: '90vh' }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-              <div style={{ color: 'var(--gold)', fontWeight: 'bold', fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ color: 'var(--foam)' }}>[PDF]</span> {pdfPreviewFile.name}
+            <div className="modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                <FileText size={16} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+                <span style={{ fontWeight: 620, fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {pdfPreviewFile.name}
+                </span>
               </div>
-              <div style={{ display: 'flex', gap: '10px' }}>
+              <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
                 <button
-                  className="button"
+                  className="btn btn-accent-outline"
                   onClick={() => {
                     handleOpen(pdfPreviewFile, true, 'xournal');
                     setPdfPreviewFile(null);
                   }}
-                  style={{ color: 'var(--rose)', borderColor: 'var(--rose)', padding: '5px 15px', fontWeight: 'bold' }}
                 >
-                  Annotate in Xournal
+                  <PenTool size={14} /> Annotate in Xournal++
                 </button>
                 <button
-                  className="button"
+                  className="btn"
                   onClick={() => {
                     handleOpen(pdfPreviewFile, true);
                     setPdfPreviewFile(null);
                   }}
-                  style={{ color: 'var(--pine)', borderColor: 'var(--pine)', padding: '5px 15px', fontWeight: 'bold' }}
                 >
-                  Open Externally
+                  <ExternalLink size={14} /> Open Externally
                 </button>
-                <button
-                  className="button"
-                  onClick={() => setPdfPreviewFile(null)}
-                  style={{ color: 'var(--love)', borderColor: 'var(--love)', padding: '5px 15px', fontWeight: 'bold' }}
-                >
-                  Close
+                <button className="icon-button" onClick={() => setPdfPreviewFile(null)} aria-label="Close">
+                  <X size={16} />
                 </button>
               </div>
             </div>
-            <div style={{ flex: 1, background: '#fff', borderRadius: '4px', overflow: 'hidden' }}>
+            <div style={{ flex: 1, background: '#fff', overflow: 'hidden' }}>
               <iframe
                 src={`/api/serve-file?path=${encodeURIComponent(pdfPreviewFile.path)}#toolbar=0&navpanes=0`}
                 style={{ width: '100%', height: '100%', border: 'none' }}
@@ -1077,78 +1160,94 @@ export default function Workspace() {
 
       {/* Confirm Dialog */}
       {confirmData && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', zIndex: 20001, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-          <div style={{ background: 'var(--base)', padding: '20px', border: '1px solid var(--love)', borderRadius: '8px', minWidth: '350px', maxWidth: '500px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
-            <div style={{ marginBottom: '25px', color: 'var(--text)', fontWeight: 'bold' }}>{confirmData.message}</div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-              <button
-                className="button"
-                onClick={() => {
-                  confirmData.resolve(false);
-                  setConfirmData(null);
-                }}
-                style={{ color: 'var(--text)', borderColor: 'var(--muted)', padding: '5px 15px' }}
-              >
-                Cancel
-              </button>
-              <button
-                className="button"
-                autoFocus
-                onClick={() => {
-                  confirmData.resolve(true);
-                  setConfirmData(null);
-                }}
-                style={{ color: 'var(--base)', background: 'var(--love)', borderColor: 'var(--love)', padding: '5px 15px', fontWeight: 'bold' }}
-              >
-                Confirm
-              </button>
+        <div className="modal-overlay">
+          <div className="modal-content" style={{ maxWidth: '420px' }}>
+            <div className="modal-header">
+              <h3 className="modal-title">Confirm Action</h3>
+            </div>
+            <div className="modal-body">
+              <p style={{ fontSize: '13.5px', color: 'var(--text-2)', lineHeight: 1.55 }}>{confirmData.message}</p>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
+                <button
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    confirmData.resolve(false);
+                    setConfirmData(null);
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="btn btn-danger"
+                  autoFocus
+                  onClick={() => {
+                    confirmData.resolve(true);
+                    setConfirmData(null);
+                  }}
+                >
+                  Confirm
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Prompt Dialog (Controlled React State) */}
+      {/* Prompt Dialog */}
       {promptData && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', zIndex: 20002, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-          <div style={{ background: 'var(--base)', padding: '20px', border: '1px solid var(--foam)', borderRadius: '8px', minWidth: '350px', maxWidth: '500px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
-            <div style={{ marginBottom: '15px', color: 'var(--text)', fontWeight: 'bold' }}>{promptData.message}</div>
-            <input
-              autoFocus
-              value={promptValue}
-              onChange={e => setPromptValue(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') {
-                  promptData.resolve(promptValue);
-                  setPromptData(null);
-                }
-                if (e.key === 'Escape') {
-                  promptData.resolve(null);
-                  setPromptData(null);
-                }
-              }}
-              style={{ width: '100%', padding: '10px', background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--muted)', outline: 'none', borderRadius: '4px' }}
-            />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
+        <div className="modal-overlay">
+          <div className="modal-content" style={{ maxWidth: '420px' }}>
+            <div className="modal-header">
+              <h3 className="modal-title">Input</h3>
               <button
-                className="button"
+                className="icon-button"
                 onClick={() => {
                   promptData.resolve(null);
                   setPromptData(null);
                 }}
-                style={{ color: 'var(--love)', borderColor: 'var(--love)', padding: '5px 15px' }}
+                aria-label="Close"
               >
-                Cancel
+                <X size={16} />
               </button>
-              <button
-                className="button"
-                onClick={() => {
-                  promptData.resolve(promptValue);
-                  setPromptData(null);
+            </div>
+            <div className="modal-body">
+              <label style={{ fontSize: '13px', color: 'var(--text-2)' }}>{promptData.message}</label>
+              <input
+                className="ps-input"
+                autoFocus
+                value={promptValue}
+                onChange={e => setPromptValue(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    promptData.resolve(promptValue);
+                    setPromptData(null);
+                  }
+                  if (e.key === 'Escape') {
+                    promptData.resolve(null);
+                    setPromptData(null);
+                  }
                 }}
-                style={{ color: 'var(--pine)', borderColor: 'var(--pine)', padding: '5px 15px' }}
-              >
-                OK
-              </button>
+              />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
+                <button
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    promptData.resolve(null);
+                    setPromptData(null);
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="btn btn-primary"
+                  onClick={() => {
+                    promptData.resolve(promptValue);
+                    setPromptData(null);
+                  }}
+                >
+                  OK
+                </button>
+              </div>
             </div>
           </div>
         </div>

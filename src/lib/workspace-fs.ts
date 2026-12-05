@@ -7,7 +7,7 @@ export const SETTINGS_FILE = path.join(process.cwd(), 'settings.json');
 export const DEFAULT_SETTINGS: AppSettings = {
   homeFolder: '/home/apollon/Documents/Uni',
   workspaceTitle: 'AeroSpace Workspace',
-  enableFlicker: true,
+  theme: 'dark',
 };
 
 export class PathTraversalError extends Error {
@@ -24,6 +24,7 @@ export async function getSettings(): Promise<AppSettings> {
   try {
     const raw = await fs.readFile(SETTINGS_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as Partial<AppSettings>;
+    const validThemes = new Set(['dark', 'graphite', 'nord', 'rose', 'forest', 'light']);
     return {
       homeFolder:
         typeof parsed.homeFolder === 'string' && parsed.homeFolder.trim().length > 0
@@ -33,10 +34,10 @@ export async function getSettings(): Promise<AppSettings> {
         typeof parsed.workspaceTitle === 'string' && parsed.workspaceTitle.trim().length > 0
           ? parsed.workspaceTitle
           : DEFAULT_SETTINGS.workspaceTitle,
-      enableFlicker:
-        typeof parsed.enableFlicker === 'boolean'
-          ? parsed.enableFlicker
-          : DEFAULT_SETTINGS.enableFlicker,
+      theme:
+        typeof parsed.theme === 'string' && validThemes.has(parsed.theme)
+          ? (parsed.theme as AppSettings['theme'])
+          : DEFAULT_SETTINGS.theme,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

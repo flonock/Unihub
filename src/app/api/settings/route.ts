@@ -29,13 +29,16 @@ export async function POST(request: Request) {
         ? input.workspaceTitle.trim()
         : current.workspaceTitle;
 
-    const enableFlicker =
-      typeof input.enableFlicker === 'boolean' ? input.enableFlicker : current.enableFlicker;
+    const validThemes = new Set(['dark', 'graphite', 'nord', 'rose', 'forest', 'light']);
+    const theme =
+      typeof input.theme === 'string' && validThemes.has(input.theme)
+        ? (input.theme as AppSettings['theme'])
+        : current.theme || 'dark';
 
     const nextSettings: AppSettings = {
       homeFolder,
       workspaceTitle,
-      enableFlicker,
+      theme,
     };
 
     await writeJsonAtomic(SETTINGS_FILE, nextSettings);

@@ -1,12 +1,19 @@
 import React, { useState } from 'react';
-import { Icons } from '../shared/Icons';
+import {
+  LayoutDashboard,
+  CalendarDays,
+  GraduationCap,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react';
 import type { WorkspaceTask, WorkspaceUIContext } from '@/types';
 
 export default function Sidebar({ ctx }: { ctx: WorkspaceUIContext }) {
   const [now] = useState(() => Date.now());
+  const [courseFilter, setCourseFilter] = useState('');
+
   const {
-    appConfig,
-    openSettings,
     activeTab,
     setActiveTab,
     selectedSemester,
@@ -21,6 +28,16 @@ export default function Sidebar({ ctx }: { ctx: WorkspaceUIContext }) {
     updateConf,
     getConfidenceColor,
   } = ctx;
+
+  const examCount = (data.tasks || []).filter(
+    t =>
+      t.type === 'exam' &&
+      (t.linkedSemester === selectedSemester ||
+        (t.linkedLecture ? t.linkedLecture.split('/')[0] === selectedSemester : !t.linkedSemester))
+  ).length;
+
+  const studyBlockCount = (data.tasks || []).filter(t => t.type === 'study_block').length;
+  const masterPlanCount = data.masterPlan?.modules?.length ?? 0;
 
   const getUrgentExamCount = (lecPath: string): number => {
     let count = 0;
@@ -41,183 +58,231 @@ export default function Sidebar({ ctx }: { ctx: WorkspaceUIContext }) {
     return count;
   };
 
-  const sortedLectures = [...lectures].sort((a, b) => {
-    const getEarliest = (lecPath: string) => {
-      let earliest = Infinity;
-      if (data.tasks) {
-        data.tasks.forEach((task: WorkspaceTask) => {
-          if (
-            task.type === 'exam' &&
-            task.linkedLecture === lecPath &&
-            task.dueDate &&
-            task.status !== 'done'
-          ) {
-            const time = new Date(task.dueDate).getTime();
-            if (time < earliest) earliest = time;
-          }
-        });
-      }
-      return earliest;
-    };
-    const dateA = getEarliest(`${selectedSemester}/${a}`);
-    const dateB = getEarliest(`${selectedSemester}/${b}`);
-    if (dateA !== dateB) return dateA - dateB;
-    return a.localeCompare(b);
-  });
+  const sortedLectures = [...lectures]
+    .filter(lec =>
+      courseFilter.trim()
+        ? lec.toLowerCase().includes(courseFilter.trim().toLowerCase())
+        : true
+    )
+    .sort((a, b) => {
+      const getEarliest = (lecPath: string) => {
+        let earliest = Infinity;
+        if (data.tasks) {
+          data.tasks.forEach((task: WorkspaceTask) => {
+            if (
+              task.type === 'exam' &&
+              task.linkedLecture === lecPath &&
+              task.dueDate &&
+              task.status !== 'done'
+            ) {
+              const time = new Date(task.dueDate).getTime();
+              if (time < earliest) earliest = time;
+            }
+          });
+        }
+        return earliest;
+      };
+      const dateA = getEarliest(`${selectedSemester}/${a}`);
+      const dateB = getEarliest(`${selectedSemester}/${b}`);
+      if (dateA !== dateB) return dateA - dateB;
+      return a.localeCompare(b);
+    });
 
   return (
-    <div className="sidebar" style={{ width: '300px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <div className="sidebar-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-        <span style={{ fontWeight: 'bold', fontSize: '1.2rem', letterSpacing: '0.05em' }}>{appConfig.workspaceTitle}</span>
-        <span
-          style={{ cursor: 'pointer', fontSize: '1.2rem', color: 'var(--subtle)', transition: 'color 0.2s' }}
-          onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)'; }}
-          onMouseLeave={e => { e.currentTarget.style.color = 'var(--subtle)'; }}
-          onClick={openSettings}
-          title="Settings"
-        >
-          ⚙
-        </span>
+    <aside className="ps-rail">
+      {/* WORKSPACE NAVIGATION */}
+      <div className="ps-rail-label">
+        <span>Workspace</span>
       </div>
-
-      {/* MAIN MENU */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-        <div style={{ color: 'var(--subtle)', fontSize: '0.75rem', letterSpacing: '0.1em', marginBottom: '8px', fontWeight: 'bold' }}>MAIN MENU</div>
-
+      <nav className="ps-rail-nav" aria-label="Main navigation">
         <button
-          className="button"
-          style={{
-            border: 'none',
-            background: activeTab === 'MISSION_CONTROL' ? 'var(--overlay)' : 'transparent',
-            color: activeTab === 'MISSION_CONTROL' ? 'var(--iris)' : 'var(--text)',
-            justifyContent: 'flex-start',
-            padding: '10px 15px',
-            fontWeight: activeTab === 'MISSION_CONTROL' ? 'bold' : 'normal',
-            borderRadius: '6px',
-          }}
+          className="ps-rail-btn"
+          aria-current={activeTab === 'MISSION_CONTROL' ? 'page' : undefined}
           onClick={() => {
             setActiveTab('MISSION_CONTROL');
             setCurrentPath('');
           }}
+          title="Dashboard (Alt+1)"
         >
-          <Icons.Home size={16} /> <span style={{ marginLeft: '12px' }}>Dashboard</span>
+          <LayoutDashboard size={15} style={{ flexShrink: 0, opacity: activeTab === 'MISSION_CONTROL' ? 1 : 0.72 }} />
+          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Dashboard</span>
+          {examCount > 0 && (
+            <span className="ps-pill neutral" style={{ fontSize: '11px', padding: '0 6px' }}>
+              {examCount}
+            </span>
+          )}
         </button>
 
         <button
-          className="button"
-          style={{
-            border: 'none',
-            background: activeTab === 'PLANNER' ? 'var(--overlay)' : 'transparent',
-            color: activeTab === 'PLANNER' ? 'var(--gold)' : 'var(--text)',
-            justifyContent: 'flex-start',
-            padding: '10px 15px',
-            fontWeight: activeTab === 'PLANNER' ? 'bold' : 'normal',
-            borderRadius: '6px',
-          }}
+          className="ps-rail-btn"
+          aria-current={activeTab === 'PLANNER' ? 'page' : undefined}
           onClick={() => setActiveTab('PLANNER')}
+          title="Exam Planner (Alt+2)"
         >
-          <Icons.Target size={16} /> <span style={{ marginLeft: '12px' }}>Exam Planner</span>
+          <CalendarDays size={15} style={{ flexShrink: 0, opacity: activeTab === 'PLANNER' ? 1 : 0.72 }} />
+          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Exam Planner</span>
+          {studyBlockCount > 0 && (
+            <span className="ps-pill neutral" style={{ fontSize: '11px', padding: '0 6px' }}>
+              {studyBlockCount}
+            </span>
+          )}
         </button>
 
         <button
-          className="button"
-          style={{
-            border: 'none',
-            background: activeTab === 'MASTER_PLAN' ? 'var(--overlay)' : 'transparent',
-            color: activeTab === 'MASTER_PLAN' ? '#60a5fa' : 'var(--text)',
-            justifyContent: 'flex-start',
-            padding: '10px 15px',
-            fontWeight: activeTab === 'MASTER_PLAN' ? 'bold' : 'normal',
-            borderRadius: '6px',
-          }}
+          className="ps-rail-btn"
+          aria-current={activeTab === 'MASTER_PLAN' ? 'page' : undefined}
           onClick={() => setActiveTab('MASTER_PLAN')}
+          title="Master Plan (Alt+3)"
         >
-          <Icons.Book size={16} /> <span style={{ marginLeft: '12px' }}>Master Plan</span>
+          <GraduationCap size={15} style={{ flexShrink: 0, opacity: activeTab === 'MASTER_PLAN' ? 1 : 0.72 }} />
+          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Master Plan</span>
+          {masterPlanCount > 0 && (
+            <span className="ps-pill neutral" style={{ fontSize: '11px', padding: '0 6px' }}>
+              {masterPlanCount}
+            </span>
+          )}
         </button>
-      </div>
+      </nav>
 
-      {/* SEMESTER SELECTOR */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
-        <div style={{ color: 'var(--subtle)', fontSize: '0.75rem', letterSpacing: '0.1em', fontWeight: 'bold', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          YOUR COURSES
-          <span style={{ cursor: 'pointer', color: 'var(--foam)', fontSize: '1.2rem', lineHeight: '10px' }} onClick={handleAddSemester} title="Add Semester">+</span>
+      {/* COURSES SECTION */}
+      <div
+        style={{
+          marginTop: '14px',
+          paddingTop: '12px',
+          borderTop: '1px solid var(--line-subtle)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          flex: 1,
+          minHeight: 0,
+        }}
+      >
+        <div className="ps-rail-label" style={{ paddingBottom: 0 }}>
+          <span>Courses</span>
+          <button
+            className="icon-button"
+            style={{ padding: '2px 4px' }}
+            onClick={handleAddSemester}
+            title="Add Semester Folder"
+          >
+            <Plus size={14} />
+          </button>
         </div>
 
-        <div style={{ position: 'relative' }}>
+        {/* Semester Select */}
+        <div style={{ padding: '0 4px' }}>
           <select
+            className="ps-select"
             value={selectedSemester}
             onChange={e => {
               setSelectedSemester(e.target.value);
               setCurrentPath(e.target.value);
               setActiveTab('MISSION_CONTROL');
             }}
-            style={{
-              width: '100%',
-              padding: '10px 15px',
-              paddingRight: '30px',
-              background: 'var(--surface)',
-              border: '1px solid var(--muted)',
-              color: 'var(--text)',
-              borderRadius: '6px',
-              appearance: 'none',
-              cursor: 'pointer',
-              outline: 'none',
-              fontFamily: 'inherit',
-              fontWeight: 'bold',
-              fontSize: '0.9rem',
-            }}
+            style={{ fontSize: '13px', fontWeight: 560, padding: '5px 8px' }}
           >
             {semesters.map(s => (
               <option key={s} value={s}>{s}</option>
             ))}
           </select>
-          <div style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'var(--subtle)' }}>
-            <Icons.ChevronDown size={14} />
-          </div>
         </div>
-      </div>
 
-      {/* LECTURES LIST */}
-      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflowY: 'auto' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          {sortedLectures.map(lec => {
-            const path = `${selectedSemester}/${lec}`;
-            const isActive = currentPath === path || currentPath.startsWith(path + '/');
-            const conf = data.confidences?.[path] ?? null;
-            const urgentCount = getUrgentExamCount(path);
-            const dotColor = conf !== null ? getConfidenceColor(conf) : 'var(--muted)';
+        {/* Course Search Filter */}
+        <div style={{ padding: '0 4px', position: 'relative' }}>
+          <Search
+            size={13}
+            style={{
+              position: 'absolute',
+              left: '12px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: 'var(--muted)',
+              pointerEvents: 'none',
+            }}
+          />
+          <input
+            className="ps-input"
+            value={courseFilter}
+            onChange={e => setCourseFilter(e.target.value)}
+            placeholder="Filter lectures…"
+            style={{
+              padding: '4px 26px 4px 27px',
+              fontSize: '12.5px',
+              background: 'var(--canvas)',
+            }}
+          />
+          {courseFilter && (
+            <button
+              className="icon-button"
+              onClick={() => setCourseFilter('')}
+              style={{
+                position: 'absolute',
+                right: '7px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                padding: '2px',
+              }}
+              aria-label="Clear filter"
+            >
+              <X size={12} />
+            </button>
+          )}
+        </div>
 
-            return (
-              <div
-                key={lec}
-                className="hover-glow"
-                onClick={() => {
-                  setCurrentPath(path);
-                  setActiveTab('BROWSER');
-                }}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '10px 12px',
-                  borderRadius: '6px',
-                  background: isActive ? 'var(--overlay)' : 'transparent',
-                  cursor: 'pointer',
-                  border: isActive ? '1px solid var(--muted)' : '1px solid transparent',
-                  transition: 'all 0.2s',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', overflow: 'hidden' }}>
-                  <div style={{ minWidth: '8px', height: '8px', borderRadius: '50%', backgroundColor: dotColor, boxShadow: isActive ? `0 0 8px ${dotColor}` : 'none' }} />
-                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: '0.9rem', color: isActive ? 'var(--text)' : 'var(--subtle)', fontWeight: isActive ? 'bold' : 'normal' }}>
+        {/* Lecture List */}
+        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px', paddingRight: '2px' }}>
+          {sortedLectures.length === 0 ? (
+            <div style={{ padding: '10px', fontSize: '12.5px', color: 'var(--muted)' }}>
+              {courseFilter ? 'No matching lectures.' : 'No lecture folders yet.'}
+            </div>
+          ) : (
+            sortedLectures.map(lec => {
+              const path = `${selectedSemester}/${lec}`;
+              const isActive =
+                activeTab === 'BROWSER' &&
+                (currentPath === path || currentPath.startsWith(path + '/'));
+              const conf = data.confidences?.[path] ?? null;
+              const urgentCount = getUrgentExamCount(path);
+              const dotColor = conf !== null ? getConfidenceColor(conf) : 'var(--strong-line)';
+
+              return (
+                <button
+                  key={lec}
+                  className="ps-rail-btn"
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => {
+                    setCurrentPath(path);
+                    setActiveTab('BROWSER');
+                  }}
+                  style={{ padding: '6px 8px 6px 12px', gap: '8px' }}
+                  title={lec}
+                >
+                  <span
+                    style={{
+                      width: '7px',
+                      height: '7px',
+                      borderRadius: '50%',
+                      background: dotColor,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      fontSize: '13px',
+                    }}
+                  >
                     {lec}
                   </span>
-                </div>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                   {urgentCount > 0 && (
                     <span
-                      style={{ background: 'var(--love)', color: 'var(--base)', fontSize: '0.65rem', padding: '2px 6px', borderRadius: '10px', fontWeight: 'bold' }}
-                      title="Urgent exam within 14 days"
+                      className="ps-pill danger"
+                      style={{ fontSize: '10.5px', padding: '0 5px' }}
+                      title="Exam within 14 days"
                     >
                       {urgentCount}
                     </span>
@@ -225,28 +290,30 @@ export default function Sidebar({ ctx }: { ctx: WorkspaceUIContext }) {
                   <span
                     onClick={async e => {
                       e.stopPropagation();
-                      const val = await asyncPrompt(`Set confidence for ${lec} (0-100):`, conf !== null ? conf.toString() : '0');
+                      const val = await asyncPrompt(
+                        `Set confidence for ${lec} (0–100):`,
+                        conf !== null ? conf.toString() : '0'
+                      );
                       if (val !== null) updateConf(path, parseInt(val, 10) || 0);
                     }}
                     style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '11px',
+                      fontVariantNumeric: 'tabular-nums',
                       color: conf !== null ? getConfidenceColor(conf) : 'var(--muted)',
-                      fontSize: '0.75rem',
-                      padding: '2px 4px',
+                      padding: '1px 4px',
                       borderRadius: '4px',
-                      cursor: 'pointer',
-                      fontWeight: 'bold',
-                      fontFamily: 'monospace',
                     }}
-                    title="Edit Confidence"
+                    title="Click to edit confidence"
                   >
                     {conf !== null ? `${conf}%` : '--'}
                   </span>
-                </div>
-              </div>
-            );
-          })}
+                </button>
+              );
+            })
+          )}
         </div>
       </div>
-    </div>
+    </aside>
   );
 }

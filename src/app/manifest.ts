@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Productivity workspace for university studies',
     start_url: '/',
     display: 'standalone',
-    background_color: '#191724',
-    theme_color: '#191724',
+    background_color: '#1e1e2e',
+    theme_color: '#181825',
     icons: [
       {
         src: '/favicon.ico',

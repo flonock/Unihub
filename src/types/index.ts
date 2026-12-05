@@ -50,10 +50,13 @@ export type MasterPlanState = {
   spec2: string;
 };
 
+export type ThemeId = 'dark' | 'graphite' | 'nord' | 'rose' | 'forest' | 'light';
+
 export type AppSettings = {
   homeFolder: string;
   workspaceTitle: string;
-  enableFlicker: boolean;
+  enableFlicker?: boolean;
+  theme?: ThemeId;
 };
 
 export type ActiveTab =
