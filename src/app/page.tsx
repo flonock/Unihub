@@ -629,7 +629,7 @@ export default function Workspace() {
     [saveData]
   );
 
-  // Timeline Renderer (Project Studio styling)
+  // Timeline Renderer (Readable, collision-aware Project Studio timeline)
   const renderTimeline = () => {
     if (!data.examPeriodStart || !data.examPeriodEnd) {
       return (
@@ -640,7 +640,9 @@ export default function Workspace() {
     }
 
     const start = new Date(data.examPeriodStart);
+    start.setHours(0, 0, 0, 0);
     const end = new Date(data.examPeriodEnd);
+    end.setHours(0, 0, 0, 0);
     const totalMs = end.getTime() - start.getTime();
     if (totalMs <= 0) {
       return (
@@ -653,185 +655,385 @@ export default function Workspace() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const getPercent = (d: Date) => {
+    const clampPercent = (d: Date) => {
       const p = ((d.getTime() - start.getTime()) / totalMs) * 100;
-      return Math.max(2, Math.min(98, p));
+      return Math.max(0, Math.min(100, p));
     };
 
-    type TNode = {
-      id: string;
-      label: string;
-      dateObj: Date;
-      dateStr: string;
-      type: 'today' | 'exam' | 'event';
-      link?: string;
-    };
+    const formatShortDate = (d: Date) =>
+      d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-    const nodes: TNode[] = [
-      { id: 'today', label: 'Today', dateObj: today, dateStr: today.toISOString().split('T')[0], type: 'today' },
-    ];
+    const todayPercent = clampPercent(today);
+    const isTodayInRange = today.getTime() >= start.getTime() && today.getTime() <= end.getTime();
 
-    const currentExams = (data.tasks || []).filter(t => {
-      if (t.type !== 'exam') return false;
-      const eSem = t.linkedSemester || (t.linkedLecture ? t.linkedLecture.split('/')[0] : selectedSemester);
-      return eSem === selectedSemester;
-    });
-
-    currentExams
-      .filter(e => Boolean(e.dueDate))
-      .forEach(e => {
+    const currentExams = (data.tasks || [])
+      .filter(t => {
+        if (t.type !== 'exam' || !t.dueDate) return false;
+        const eSem = t.linkedSemester || (t.linkedLecture ? t.linkedLecture.split('/')[0] : selectedSemester);
+        return eSem === selectedSemester;
+      })
+      .map(e => {
         const d = new Date(e.dueDate!);
         d.setHours(0, 0, 0, 0);
-        nodes.push({ id: `ex-${e.id}`, label: e.title, dateObj: d, dateStr: e.dueDate!, type: 'exam', link: e.linkedLecture });
-      });
+        const daysLeft = Math.ceil((d.getTime() - today.getTime()) / (1000 * 3600 * 24));
+        return {
+          id: e.id,
+          title: e.title,
+          dateObj: d,
+          dateStr: e.dueDate!,
+          pct: clampPercent(d),
+          daysLeft,
+          isPast: d.getTime() < today.getTime(),
+          link: e.linkedLecture,
+        };
+      })
+      .sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
 
-    const studyBlocks = (data.tasks || []).filter(t => t.type === 'study_block');
-    studyBlocks.forEach(e => {
-      const endStr = e.dueDate || e.startDate;
-      if (!endStr) return;
-      const d = new Date(endStr);
-      d.setHours(0, 0, 0, 0);
-      nodes.push({ id: `ev-${e.id}`, label: e.title, dateObj: d, dateStr: endStr, type: 'event', link: e.linkedLecture });
+    // Greedy lane assignment so exam pills never collide horizontally
+    const laneLastPct: number[] = [];
+    const examNodes = currentExams.map(ex => {
+      let lane = laneLastPct.findIndex(lastP => ex.pct - lastP >= 17);
+      if (lane === -1) {
+        lane = laneLastPct.length;
+        laneLastPct.push(ex.pct);
+      } else {
+        laneLastPct[lane] = ex.pct;
+      }
+      return { ...ex, lane };
     });
 
-    nodes.sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
-    const futureNodes = nodes.filter(n => n.dateObj.getTime() >= today.getTime());
+    const examLaneCount = Math.max(1, Math.min(3, laneLastPct.length || 1));
+    const examBandHeight = 44 + examLaneCount * 36;
 
-    let belowCounter = 0;
-    let aboveCounter = 0;
-    let lastExamP = -999;
-    let lastEventP = -999;
+    const studyBlocks = (data.tasks || [])
+      .filter(t => t.type === 'study_block' && (t.startDate || t.dueDate))
+      .map(sb => {
+        const s = new Date(sb.startDate || sb.dueDate!);
+        const e = new Date(sb.dueDate || sb.startDate!);
+        s.setHours(0, 0, 0, 0);
+        e.setHours(0, 0, 0, 0);
+        const sPct = clampPercent(s);
+        const ePct = clampPercent(e);
+        return {
+          id: sb.id,
+          title: sb.title,
+          sPct,
+          wPct: Math.max(2.5, ePct - sPct),
+          dateLabel: sb.startDate && sb.dueDate && sb.startDate !== sb.dueDate
+            ? `${formatShortDate(s)} – ${formatShortDate(e)}`
+            : formatShortDate(s),
+        };
+      })
+      .sort((a, b) => a.sPct - b.sPct);
+
+    // Greedy lanes for study blocks below the axis
+    const blockLaneEnd: number[] = [];
+    const blockNodes = studyBlocks.map(sb => {
+      const endP = sb.sPct + Math.max(sb.wPct, 14);
+      let lane = blockLaneEnd.findIndex(lastEnd => sb.sPct >= lastEnd + 1);
+      if (lane === -1) {
+        lane = blockLaneEnd.length;
+        blockLaneEnd.push(endP);
+      } else {
+        blockLaneEnd[lane] = endP;
+      }
+      return { ...sb, lane };
+    });
+
+    const blockBandHeight = blockNodes.length > 0 ? 18 + Math.min(3, blockLaneEnd.length) * 28 : 26;
+
+    // Generate clean axis date ticks (start, 25%, 50%, 75%, end)
+    const axisTicks = [0, 25, 50, 75, 100].map(pct => {
+      const tickDate = new Date(start.getTime() + (totalMs * pct) / 100);
+      return { pct, label: formatShortDate(tickDate) };
+    });
+
+    // Compute gap badges between consecutive upcoming exams
+    const upcomingExams = examNodes.filter(e => !e.isPast);
 
     return (
-      <div style={{ position: 'relative', height: '148px', background: 'var(--rail)', border: '1px solid var(--line-subtle)', borderRadius: 'var(--radius)', overflowX: 'auto', overflowY: 'hidden' }}>
-        <div style={{ minWidth: '820px', height: '100%', position: 'relative' }}>
-          {/* Axis line */}
-          <div style={{ position: 'absolute', left: '16px', right: '16px', top: '90px', height: '2px', background: 'var(--line)' }} />
+      <div
+        style={{
+          background: 'var(--rail)',
+          border: '1px solid var(--line-subtle)',
+          borderRadius: 'var(--radius)',
+          overflowX: 'auto',
+          padding: '14px 24px 12px',
+        }}
+      >
+        <div style={{ minWidth: '760px', position: 'relative' }}>
+          {/* TOP BAND: Exam Pill Cards */}
+          <div style={{ position: 'relative', height: `${examBandHeight}px` }}>
+            {examNodes.map(ex => {
+              const row = ex.lane % 3;
+              const bottomOffset = 14 + row * 36;
+              const conf = ex.link ? (data.confidences?.[ex.link] ?? null) : null;
+              const accent = ex.isPast
+                ? 'var(--positive)'
+                : ex.daysLeft <= 7
+                  ? 'var(--danger)'
+                  : ex.daysLeft <= 14
+                    ? 'var(--warning)'
+                    : 'var(--primary)';
 
-          {/* Multi-day study blocks */}
-          {studyBlocks.map(e => {
-            const startStr = e.startDate || e.dueDate;
-            const endStr = e.dueDate || e.startDate;
-            if (!startStr || !endStr) return null;
-            const sP = getPercent(new Date(startStr));
-            const eP = getPercent(new Date(endStr));
-            if (eP < getPercent(today)) return null;
-            const wP = Math.max(0.4, eP - sP);
-            return (
-              <div
-                key={`bar-ev-${e.id}`}
-                style={{ position: 'absolute', left: `${sP}%`, width: `${wP}%`, height: '4px', top: '89px', background: 'var(--positive)', opacity: 0.55, borderRadius: '999px' }}
-                title={`Study Block: ${e.title}`}
-              />
-            );
-          })}
+              // Keep pill centered on tick, but prevent clipping at extreme left/right edges
+              const translateX = ex.pct < 10 ? '0%' : ex.pct > 90 ? '-100%' : '-50%';
 
-          {futureNodes.map((n, i) => {
-            const p = getPercent(n.dateObj);
-            const isExam = n.type === 'exam';
-            const isToday = n.type === 'today';
-            const color = isToday ? 'var(--primary)' : isExam ? 'var(--danger)' : 'var(--positive)';
-
-            let labelBottom = 'auto';
-            let labelTop = 'auto';
-            let tickTop = '';
-            let tickHeight = '';
-
-            if (isExam || isToday) {
-              if (p - lastExamP < 12) aboveCounter = (aboveCounter + 1) % 3;
-              else aboveCounter = 0;
-              lastExamP = p;
-              tickTop = '68px';
-              tickHeight = '22px';
-              labelBottom = `${148 - 64 + aboveCounter * 18}px`;
-            } else {
-              if (p - lastEventP < 10) belowCounter = (belowCounter + 1) % 3;
-              else belowCounter = 0;
-              lastEventP = p;
-              tickTop = '92px';
-              tickHeight = '14px';
-              labelTop = `${108 + belowCounter * 15}px`;
-            }
-
-            let gapEl: React.ReactNode = null;
-            if (i < futureNodes.length - 1) {
-              const next = futureNodes[i + 1];
-              const nextP = getPercent(next.dateObj);
-              const midP = (p + nextP) / 2;
-              const gapDays = Math.round((next.dateObj.getTime() - n.dateObj.getTime()) / (1000 * 3600 * 24));
-              if (gapDays > 0 && nextP - p > 4.5) {
-                gapEl = (
+              return (
+                <React.Fragment key={`ex-node-${ex.id}`}>
+                  {/* Vertical connector stem down to axis */}
                   <div
-                    key={`gap-${i}`}
                     style={{
                       position: 'absolute',
-                      left: `${midP}%`,
-                      top: '96px',
-                      transform: 'translateX(-50%)',
-                      fontFamily: 'var(--font-mono)',
-                      color: 'var(--muted)',
-                      fontSize: '10.5px',
-                      whiteSpace: 'nowrap',
+                      left: `${ex.pct}%`,
+                      bottom: 0,
+                      height: `${bottomOffset + 2}px`,
+                      width: '1.5px',
+                      background: accent,
+                      opacity: ex.isPast ? 0.45 : 0.75,
                     }}
+                  />
+                  {/* Pill card */}
+                  <div
+                    onClick={() => ex.link && navigateToLink(ex.link)}
+                    style={{
+                      position: 'absolute',
+                      left: `${ex.pct}%`,
+                      bottom: `${bottomOffset}px`,
+                      transform: `translateX(${translateX})`,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '4px 9px',
+                      borderRadius: 'var(--radius)',
+                      background: 'var(--surface)',
+                      border: `1px solid color-mix(in srgb, ${accent} 45%, var(--line))`,
+                      boxShadow: 'var(--shadow-soft)',
+                      cursor: ex.link ? 'pointer' : 'default',
+                      whiteSpace: 'nowrap',
+                      zIndex: 4 + row,
+                      opacity: ex.isPast ? 0.7 : 1,
+                    }}
+                    title={`${ex.title} · ${ex.dateStr}`}
                   >
-                    {gapDays}d
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: accent, flexShrink: 0 }} />
+                    <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)', maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {ex.title}
+                    </span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--muted)' }}>
+                      {formatShortDate(ex.dateObj)}
+                    </span>
+                    {ex.link && (
+                      <span
+                        onClick={async ev => {
+                          ev.stopPropagation();
+                          const val = await asyncPrompt(`Set confidence for ${ex.title} (0–100):`, conf !== null ? conf.toString() : '0');
+                          if (val !== null) updateConf(ex.link!, parseInt(val, 10) || 0);
+                        }}
+                        style={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '10.5px',
+                          fontWeight: 650,
+                          color: conf !== null ? getConfidenceColor(conf) : 'var(--muted)',
+                          padding: '0 4px',
+                          borderRadius: '3px',
+                          background: 'var(--surface-2)',
+                          cursor: 'pointer',
+                        }}
+                        title="Click to edit readiness"
+                      >
+                        {conf !== null ? `${conf}%` : '--'}
+                      </span>
+                    )}
                   </div>
-                );
-              }
-            }
+                </React.Fragment>
+              );
+            })}
+          </div>
 
-            const conf = isExam && n.link ? (data.confidences?.[n.link] ?? null) : null;
+          {/* CENTER AXIS BAR */}
+          <div style={{ position: 'relative', height: '24px', display: 'flex', alignItems: 'center' }}>
+            {/* Full Track */}
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                height: '6px',
+                borderRadius: '999px',
+                background: 'var(--surface-2)',
+                border: '1px solid var(--line)',
+                overflow: 'hidden',
+              }}
+            >
+              {/* Elapsed Fill */}
+              <div
+                style={{
+                  width: `${todayPercent}%`,
+                  height: '100%',
+                  background: 'var(--primary)',
+                  opacity: 0.75,
+                  borderRadius: '999px',
+                }}
+              />
+            </div>
 
-            return (
-              <div key={`n-${n.id}`}>
-                <div style={{ position: 'absolute', left: `${p}%`, top: tickTop, height: tickHeight, width: '2px', background: color, opacity: 0.85 }} />
-                {isToday && (
-                  <div style={{ position: 'absolute', left: `${p}%`, top: '91px', width: '9px', height: '9px', borderRadius: '50%', background: 'var(--primary)', transform: 'translate(-50%, -50%)', boxShadow: '0 0 0 3px var(--primary-soft)' }} />
-                )}
+            {/* Exam Dots on Axis */}
+            {examNodes.map(ex => {
+              const dotColor = ex.isPast
+                ? 'var(--positive)'
+                : ex.daysLeft <= 7
+                  ? 'var(--danger)'
+                  : ex.daysLeft <= 14
+                    ? 'var(--warning)'
+                    : 'var(--primary)';
+              return (
                 <div
+                  key={`dot-${ex.id}`}
                   style={{
                     position: 'absolute',
-                    left: `${p}%`,
-                    bottom: labelBottom,
-                    top: labelTop,
-                    transform: 'translateX(-50%)',
-                    color,
-                    fontSize: isExam || isToday ? '12px' : '11px',
-                    fontWeight: isExam || isToday ? 600 : 500,
+                    left: `${ex.pct}%`,
+                    top: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    width: '10px',
+                    height: '10px',
+                    borderRadius: '50%',
+                    background: dotColor,
+                    border: '2px solid var(--rail)',
+                    zIndex: 5,
+                  }}
+                />
+              );
+            })}
+
+            {/* Gap Badges Between Consecutive Upcoming Exams */}
+            {upcomingExams.map((ex, idx) => {
+              if (idx >= upcomingExams.length - 1) return null;
+              const next = upcomingExams[idx + 1];
+              if (next.pct - ex.pct < 7) return null;
+              const gapDays = Math.round((next.dateObj.getTime() - ex.dateObj.getTime()) / (1000 * 3600 * 24));
+              if (gapDays <= 0) return null;
+              const midPct = (ex.pct + next.pct) / 2;
+              return (
+                <span
+                  key={`gap-${ex.id}`}
+                  style={{
+                    position: 'absolute',
+                    left: `${midPct}%`,
+                    top: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    background: 'var(--surface)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '999px',
+                    padding: '0 6px',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '10px',
+                    color: 'var(--text-2)',
+                    zIndex: 4,
+                  }}
+                >
+                  {gapDays}d
+                </span>
+              );
+            })}
+
+            {/* Today Marker */}
+            {isTodayInRange && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: `${todayPercent}%`,
+                  top: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  width: '12px',
+                  height: '12px',
+                  borderRadius: '50%',
+                  background: 'var(--primary)',
+                  border: '2px solid var(--rail)',
+                  boxShadow: '0 0 0 4px var(--primary-soft)',
+                  zIndex: 6,
+                }}
+                title={`Today · ${formatShortDate(today)}`}
+              />
+            )}
+          </div>
+
+          {/* DATE AXIS TICKS + BOTTOM BAND (Study Blocks) */}
+          <div style={{ position: 'relative', height: `${blockBandHeight + 20}px`, marginTop: '4px' }}>
+            {/* Date Ticks Row */}
+            <div style={{ position: 'relative', height: '18px' }}>
+              {axisTicks.map(tk => (
+                <span
+                  key={`tick-${tk.pct}`}
+                  style={{
+                    position: 'absolute',
+                    left: `${tk.pct}%`,
+                    transform: tk.pct === 0 ? 'none' : tk.pct === 100 ? 'translateX(-100%)' : 'translateX(-50%)',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '10.5px',
+                    color: 'var(--muted)',
                     whiteSpace: 'nowrap',
+                  }}
+                >
+                  {tk.label}
+                </span>
+              ))}
+              {isTodayInRange && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    left: `${todayPercent}%`,
+                    transform: todayPercent < 8 ? 'none' : todayPercent > 92 ? 'translateX(-100%)' : 'translateX(-50%)',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '10.5px',
+                    fontWeight: 700,
+                    color: 'var(--primary)',
+                    background: 'var(--rail)',
+                    padding: '0 4px',
                     zIndex: 3,
                   }}
                 >
-                  <span
-                    style={{ cursor: n.link ? 'pointer' : 'default' }}
-                    onClick={() => n.link && navigateToLink(n.link)}
-                    title={n.link ? `Open ${n.link}` : undefined}
-                  >
-                    {n.label}
-                  </span>
-                  {isExam && n.link && (
-                    <span
-                      onClick={async e => {
-                        e.stopPropagation();
-                        const val = await asyncPrompt(`Set confidence for ${n.label} (0–100):`, conf !== null ? conf.toString() : '0');
-                        if (val !== null) updateConf(n.link!, parseInt(val, 10) || 0);
-                      }}
+                  Today
+                </span>
+              )}
+            </div>
+
+            {/* Study Block Bars */}
+            {blockNodes.length > 0 && (
+              <div style={{ position: 'relative', marginTop: '6px' }}>
+                {blockNodes.map(sb => {
+                  const row = sb.lane % 3;
+                  return (
+                    <div
+                      key={`sb-${sb.id}`}
                       style={{
-                        marginLeft: '5px',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '10.5px',
-                        color: conf !== null ? getConfidenceColor(conf) : 'var(--muted)',
-                        cursor: 'pointer',
+                        position: 'absolute',
+                        left: `${sb.sPct}%`,
+                        width: `${sb.wPct}%`,
+                        minWidth: '90px',
+                        top: `${row * 26}px`,
+                        height: '22px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: '0 8px',
+                        borderRadius: '4px',
+                        background: 'var(--positive-bg)',
+                        border: '1px solid color-mix(in srgb, var(--positive) 35%, transparent)',
+                        color: 'var(--positive)',
+                        fontSize: '11px',
+                        fontWeight: 560,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
                       }}
+                      title={`Study Block: ${sb.title} (${sb.dateLabel})`}
                     >
-                      {conf !== null ? `${conf}%` : '--'}
-                    </span>
-                  )}
-                </div>
-                {gapEl}
+                      {sb.title}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
+            )}
+          </div>
         </div>
       </div>
     );

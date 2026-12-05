@@ -81,6 +81,29 @@ export default function Dashboard({ ctx }: { ctx: WorkspaceUIContext }) {
     ? Math.max(0, Math.ceil((new Date(nextUpcomingExam.dueDate!).getTime() - now) / (1000 * 3600 * 24)))
     : null;
 
+  // Vertical progress rail percentage across scheduled exams
+  let examTrackProgress = 0;
+  if (sortedExams.length > 1) {
+    const firstDate = new Date(sortedExams[0].dueDate!).getTime();
+    const lastDate = new Date(sortedExams[sortedExams.length - 1].dueDate!).getTime();
+    if (now >= lastDate) {
+      examTrackProgress = 100;
+    } else if (now <= firstDate) {
+      examTrackProgress = 0;
+    } else {
+      let idx = 0;
+      while (idx < sortedExams.length - 1 && new Date(sortedExams[idx + 1].dueDate!).getTime() < now) {
+        idx++;
+      }
+      const d1 = new Date(sortedExams[idx].dueDate!).getTime();
+      const d2 = new Date(sortedExams[idx + 1].dueDate!).getTime();
+      const segment = (now - d1) / Math.max(1, d2 - d1);
+      examTrackProgress = ((idx + segment) / (sortedExams.length - 1)) * 100;
+    }
+  } else if (sortedExams.length === 1) {
+    examTrackProgress = now >= new Date(sortedExams[0].dueDate!).getTime() ? 100 : 0;
+  }
+
   const openNewExamModal = () => {
     setEditingTaskId(null);
     setNewTaskType('exam');
@@ -104,23 +127,52 @@ export default function Dashboard({ ctx }: { ctx: WorkspaceUIContext }) {
   const renderExamCard = (e: WorkspaceTask, scheduled: boolean) => {
     const examDate = e.dueDate ? new Date(e.dueDate).getTime() : null;
     const isCompleted = examDate !== null && examDate < now - 86400000;
+    const isNextUp = nextUpcomingExam?.id === e.id;
     const daysLeft = examDate !== null ? Math.ceil((examDate - now) / (1000 * 3600 * 24)) : null;
     const examConf = e.linkedLecture ? (data.confidences?.[e.linkedLecture] ?? 0) : null;
 
+    const nodeColor = !scheduled
+      ? 'var(--muted)'
+      : isCompleted
+        ? 'var(--positive)'
+        : isNextUp
+          ? 'var(--primary)'
+          : 'var(--strong-line)';
+
     return (
-      <div
-        key={e.id}
-        className="ps-card"
-        style={{
-          padding: '14px 18px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '20px',
-          opacity: isCompleted ? 0.68 : 1,
-          borderStyle: scheduled ? 'solid' : 'dashed',
-        }}
-      >
+      <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: '14px', position: 'relative', zIndex: 2 }}>
+        {/* Left Vertical Track Milestone Node */}
+        <div style={{ width: '24px', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+          <div
+            style={{
+              width: isNextUp ? '13px' : '11px',
+              height: isNextUp ? '13px' : '11px',
+              borderRadius: '50%',
+              background: isCompleted || isNextUp ? nodeColor : 'var(--canvas)',
+              border: !scheduled
+                ? `2px dashed ${nodeColor}`
+                : `2px solid ${nodeColor}`,
+              boxShadow: isNextUp ? '0 0 0 4px var(--primary-soft)' : 'none',
+              transition: 'all 200ms ease',
+            }}
+          />
+        </div>
+
+        <div
+          className="ps-card"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            padding: '14px 18px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '20px',
+            opacity: isCompleted ? 0.7 : 1,
+            borderStyle: scheduled ? 'solid' : 'dashed',
+            borderColor: isNextUp ? 'color-mix(in srgb, var(--primary) 50%, var(--line))' : undefined,
+          }}
+        >
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span
@@ -222,6 +274,7 @@ export default function Dashboard({ ctx }: { ctx: WorkspaceUIContext }) {
           <button className="icon-button danger" onClick={() => handleDeleteTask(e.id)} title="Delete exam">
             <Trash2 size={14} />
           </button>
+        </div>
         </div>
       </div>
     );
@@ -354,9 +407,60 @@ export default function Dashboard({ ctx }: { ctx: WorkspaceUIContext }) {
             </button>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {sortedExams.map(e => renderExamCard(e, true))}
-            {unscheduledExams.map(e => renderExamCard(e, false))}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {/* Scheduled exams with vertical progress rail */}
+            {sortedExams.length > 0 && (
+              <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {sortedExams.length > 1 && (
+                  <>
+                    {/* Background Track */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: '10.5px',
+                        top: '28px',
+                        bottom: '28px',
+                        width: '3px',
+                        borderRadius: '999px',
+                        background: 'var(--line)',
+                        zIndex: 0,
+                      }}
+                    />
+                    {/* Filled Progress Track */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: '10.5px',
+                        top: '28px',
+                        bottom: '28px',
+                        width: '3px',
+                        borderRadius: '999px',
+                        zIndex: 1,
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '100%',
+                          height: `${examTrackProgress}%`,
+                          background: 'linear-gradient(180deg, var(--positive), var(--primary))',
+                          borderRadius: '999px',
+                          transition: 'height 400ms cubic-bezier(0.22, 1, 0.36, 1)',
+                        }}
+                      />
+                    </div>
+                  </>
+                )}
+                {sortedExams.map(e => renderExamCard(e, true))}
+              </div>
+            )}
+
+            {/* Unscheduled exams */}
+            {unscheduledExams.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {unscheduledExams.map(e => renderExamCard(e, false))}
+              </div>
+            )}
           </div>
         )}
       </section>
