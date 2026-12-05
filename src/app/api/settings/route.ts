@@ -35,10 +35,16 @@ export async function POST(request: Request) {
         ? (input.theme as AppSettings['theme'])
         : current.theme || 'dark';
 
+    const studioProject =
+      typeof input.studioProject === 'string'
+        ? input.studioProject.trim()
+        : current.studioProject || '';
+
     const nextSettings: AppSettings = {
       homeFolder,
       workspaceTitle,
       theme,
+      studioProject,
     };
 
     await writeJsonAtomic(SETTINGS_FILE, nextSettings);

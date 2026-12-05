@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   homeFolder: '/home/apollon/Documents/Uni',
   workspaceTitle: 'AeroSpace Workspace',
   theme: 'dark',
+  studioProject: '',
 };
 
 export class PathTraversalError extends Error {
@@ -38,6 +39,8 @@ export async function getSettings(): Promise<AppSettings> {
         typeof parsed.theme === 'string' && validThemes.has(parsed.theme)
           ? (parsed.theme as AppSettings['theme'])
           : DEFAULT_SETTINGS.theme,
+      studioProject:
+        typeof parsed.studioProject === 'string' ? parsed.studioProject.trim() : '',
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

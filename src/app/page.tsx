@@ -43,6 +43,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   homeFolder: '/home/apollon/Documents/Uni',
   workspaceTitle: 'AeroSpace Workspace',
   theme: 'dark',
+  studioProject: '',
 };
 
 const DEFAULT_DATA: WorkspaceData = {
@@ -106,6 +107,7 @@ export default function Workspace() {
           homeFolder: cfg.homeFolder || DEFAULT_SETTINGS.homeFolder,
           workspaceTitle: cfg.workspaceTitle || DEFAULT_SETTINGS.workspaceTitle,
           theme: cfg.theme || 'dark',
+          studioProject: cfg.studioProject || '',
         });
       })
       .catch(err => console.error('Failed to load settings:', err));
@@ -156,6 +158,7 @@ export default function Workspace() {
           homeFolder: cfg.homeFolder || appConfig.homeFolder,
           workspaceTitle: cfg.workspaceTitle || appConfig.workspaceTitle,
           theme: cfg.theme || appConfig.theme || 'dark',
+          studioProject: cfg.studioProject ?? appConfig.studioProject ?? '',
         });
         return;
       }
@@ -1285,6 +1288,20 @@ export default function Workspace() {
                     <option key={t.id} value={t.id}>{t.label}</option>
                   ))}
                 </select>
+              </div>
+
+              <div className="form-group">
+                <label>Project Studio Target Project (optional)</label>
+                <input
+                  className="ps-input"
+                  type="text"
+                  placeholder="e.g. Uni (leave blank for Inbox)"
+                  value={settingsData.studioProject || ''}
+                  onChange={e => setSettingsData({ ...settingsData, studioProject: e.target.value })}
+                />
+                <span style={{ fontSize: '11.5px', color: 'var(--muted)' }}>
+                  Project name in Project Studio where synced exam deadlines are placed.
+                </span>
               </div>
 
               <div className="form-group">

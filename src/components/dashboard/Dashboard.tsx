@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Plus,
   Copy,
@@ -9,6 +9,8 @@ import {
   Clock,
   ShieldCheck,
   AlertCircle,
+  Send,
+  ExternalLink,
 } from 'lucide-react';
 import { Modal } from '../shared/Modal';
 import type { WorkspaceTask, WorkspaceUIContext } from '@/types';
@@ -42,6 +44,24 @@ export default function Dashboard({ ctx }: { ctx: WorkspaceUIContext }) {
 
   const [isExamModalOpen, setIsExamModalOpen] = useState(false);
   const [now] = useState(() => Date.now());
+  const [studioOnline, setStudioOnline] = useState<boolean | null>(null);
+  const [syncingStudio, setSyncingStudio] = useState(false);
+  const [studioNotice, setStudioNotice] = useState<{ kind: 'positive' | 'danger'; text: string } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/studio')
+      .then(res => res.json())
+      .then((d: { online?: boolean }) => {
+        if (!cancelled) setStudioOnline(Boolean(d.online));
+      })
+      .catch(() => {
+        if (!cancelled) setStudioOnline(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const allExams = (data.tasks || []).filter(
     (t: WorkspaceTask) =>
@@ -122,6 +142,59 @@ export default function Dashboard({ ctx }: { ctx: WorkspaceUIContext }) {
   const closeExamModal = () => {
     setIsExamModalOpen(false);
     setEditingTaskId(null);
+  };
+
+  const handleSyncToStudio = async () => {
+    const scheduledToSync = sortedExams
+      .filter(e => Boolean(e.dueDate))
+      .map(e => ({ title: e.title, dueDate: e.dueDate! }));
+
+    if (scheduledToSync.length === 0) {
+      setStudioNotice({ kind: 'danger', text: 'No scheduled exams with dates to export.' });
+      return;
+    }
+
+    setSyncingStudio(true);
+    setStudioNotice(null);
+    try {
+      const res = await fetch('/api/studio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ exams: scheduledToSync }),
+      });
+      const body = (await res.json()) as {
+        syncedCount?: number;
+        skippedCount?: number;
+        error?: string;
+        errors?: string[];
+      };
+      if (!res.ok) {
+        setStudioOnline(false);
+        setStudioNotice({ kind: 'danger', text: body.error || 'Could not reach Project Studio.' });
+      } else {
+        setStudioOnline(true);
+        const synced = body.syncedCount ?? 0;
+        const skipped = body.skippedCount ?? 0;
+        const summary =
+          synced > 0
+            ? `Exported ${synced} exam deadline${synced === 1 ? '' : 's'} to Project Studio${skipped > 0 ? ` (${skipped} already present)` : ''}.`
+            : `All ${skipped} exam deadline${skipped === 1 ? '' : 's'} are already in Project Studio.`;
+        setStudioNotice({ kind: 'positive', text: summary });
+      }
+    } catch {
+      setStudioOnline(false);
+      setStudioNotice({ kind: 'danger', text: 'Failed to reach Project Studio.' });
+    } finally {
+      setSyncingStudio(false);
+    }
+  };
+
+  const handleOpenStudioCalendar = async () => {
+    await fetch('/api/studio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'open', target: 'calendar' }),
+    }).catch(() => {});
   };
 
   const renderExamCard = (e: WorkspaceTask, scheduled: boolean) => {
@@ -293,10 +366,71 @@ export default function Dashboard({ ctx }: { ctx: WorkspaceUIContext }) {
             Exam period overview, deadlines, and course readiness.
           </p>
         </div>
-        <button className="btn btn-primary" onClick={openNewExamModal}>
-          <Plus size={15} /> Add Exam
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <button
+            className="btn"
+            disabled={syncingStudio || sortedExams.length === 0}
+            onClick={handleSyncToStudio}
+            title={
+              studioOnline === false
+                ? 'Project Studio appears offline — click to retry sync'
+                : 'Export scheduled exam dates as High-priority deadlines into Project Studio (skips duplicates)'
+            }
+          >
+            <span
+              style={{
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                background: studioOnline ? 'var(--positive)' : 'var(--muted)',
+              }}
+            />
+            <Send size={13} />
+            <span>{syncingStudio ? 'Syncing…' : 'Sync to Studio'}</span>
+          </button>
+          <button className="btn btn-primary" onClick={openNewExamModal}>
+            <Plus size={15} /> Add Exam
+          </button>
+        </div>
       </div>
+
+      {/* Studio Sync Feedback Banner */}
+      {studioNotice && (
+        <div
+          style={{
+            padding: '10px 14px',
+            borderRadius: 'var(--radius-lg)',
+            background: studioNotice.kind === 'positive' ? 'var(--positive-bg)' : 'var(--danger-bg)',
+            border: `1px solid color-mix(in srgb, ${studioNotice.kind === 'positive' ? 'var(--positive)' : 'var(--danger)'} 38%, transparent)`,
+            color: studioNotice.kind === 'positive' ? 'var(--positive)' : 'var(--danger)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            fontSize: '13px',
+          }}
+        >
+          <span>{studioNotice.text}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            {studioNotice.kind === 'positive' && (
+              <button
+                className="btn btn-ghost"
+                style={{ padding: '2px 8px', fontSize: '12px', color: 'var(--positive)' }}
+                onClick={handleOpenStudioCalendar}
+              >
+                <ExternalLink size={12} /> Open Studio Calendar
+              </button>
+            )}
+            <button
+              className="btn btn-ghost"
+              style={{ padding: '2px 8px', fontSize: '12px' }}
+              onClick={() => setStudioNotice(null)}
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Urgent Exam Alerts */}
       {renderAlerts()}

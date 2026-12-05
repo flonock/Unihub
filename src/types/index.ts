@@ -57,6 +57,7 @@ export type AppSettings = {
   workspaceTitle: string;
   enableFlicker?: boolean;
   theme?: ThemeId;
+  studioProject?: string;
 };
 
 export type ActiveTab =
